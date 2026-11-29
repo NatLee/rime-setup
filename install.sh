@@ -122,11 +122,11 @@ main() {
             *) return 1 ;;
         esac
     }
-    size_points() { # 值 → "小狼毫候選字 小狼毫標籤與註釋 鼠鬚管候選字 鼠鬚管標籤與註釋"（pt）
+    size_points() { # 值 → "小狼毫候選字 小狼毫標籤與註釋 鼠鬚管候選字 鼠鬚管標籤與註釋 鼠鬚管編碼列"（pt）
         case "$1" in
-            small)  echo "15 12 18 13" ;;
-            medium) echo "17 13 21 15" ;;
-            large)  echo "20 15 24 17" ;;
+            small)  echo "15 12 18 13 15" ;;
+            medium) echo "17 13 21 15 17" ;;
+            large)  echo "20 15 24 17 19" ;;
             *) return 1 ;;
         esac
     }
@@ -949,7 +949,7 @@ ITEMS
         printf 'patch:\n'
         printf '  theme: %s\n' "${scheme}"
         printf '  theme_dark: %s\n' "${scheme_dark}"
-        printf '  font_point: %s\n  label_font_point: %s\n  mac_font_point: %s\n  mac_label_font_point: %s\n' ${pts}
+        printf '  font_point: %s\n  label_font_point: %s\n  mac_font_point: %s\n  mac_label_font_point: %s\n  mac_preedit_font_point: %s\n' ${pts}
         printf '  font_face: "%s"\n  comment_font_face: "%s"\n  mac_font_face: "%s"\n  mac_comment_font_face: "%s"\n' "${win_font}" "${win_comment}" "${mac_font}" "${mac_comment}"
         printf '  horizontal: %s\n' "${horizontal}"
         printf '  candidate_list_layout: %s\n' "${mac}"

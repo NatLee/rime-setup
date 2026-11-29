@@ -150,10 +150,10 @@ function Install-NaPlus {
         @('off',  '不跟隨：永遠用上面選的主題')
     )
     $sizeItems = @( @('small', '小'), @('medium', '中（預設）'), @('large', '大') )
-    $sizeMap = @{   # 值 → (小狼毫候選字, 小狼毫標籤與註釋, 鼠鬚管候選字, 鼠鬚管標籤與註釋)，單位 pt
-        small  = @(15, 12, 18, 13)
-        medium = @(17, 13, 21, 15)
-        large  = @(20, 15, 24, 17)
+    $sizeMap = @{   # 值 → (小狼毫候選字, 小狼毫標籤與註釋, 鼠鬚管候選字, 鼠鬚管標籤與註釋, 鼠鬚管編碼列)，單位 pt
+        small  = @(15, 12, 18, 13, 15)
+        medium = @(17, 13, 21, 15, 17)
+        large  = @(20, 15, 24, 17, 19)
     }
     $layoutItems = @( @('vertical', '直排（預設）'), @('horizontal', '橫排') )
     $emojiItems  = @( @('on', '開：候選裡附帶對應的 emoji（預設）'), @('off', '關') )
@@ -1004,6 +1004,7 @@ function Install-NaPlus {
         "  label_font_point: $($sz[1])",
         "  mac_font_point: $($sz[2])",
         "  mac_label_font_point: $($sz[3])",
+        "  mac_preedit_font_point: $($sz[4])",
         "  font_face: `"$fontFace`"",
         "  comment_font_face: `"$commentFace`"",
         "  mac_font_face: $macFont",

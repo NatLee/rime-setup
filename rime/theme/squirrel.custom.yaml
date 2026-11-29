@@ -45,10 +45,10 @@ patch:
   "style/spacing": 6 # 編碼列與候選之間（Windows：layout/spacing 6）
   # 鼠鬚管內建的翻頁箭頭關掉：它寫死在程式裡，是兩個浮在候選窗「外面」左邊的小三角形，還會把整個候選窗
   # 往右推「標籤字級 ×1.5」（約 22px），候選窗就跟游標對不齊。位置、形狀、顏色都沒有鍵可以調，只能開或關。
-  # 改用編碼列後面的「1 ›」「‹ 2 ›」「‹ 3」（lua/processor_paging_hint.lua；開關是下面的 na_paging_hint）。
+  # 改用編碼列後面的「1 ›」「‹ 2 ›」「‹ 3」（lua/processor_preedit_hint.lua；開關是下面的 na_paging_hint）。
   # 觸控板在候選窗上滑動照樣能翻頁。
   "style/show_paging": false
-  # 翻頁提示的安裝選項。鼠鬚管不認得這個鍵，是給 lua/processor_paging_hint.lua 讀的。
+  # 翻頁提示的安裝選項。鼠鬚管不認得這個鍵，是給 lua/processor_preedit_hint.lua 讀的。
   na_paging_hint: { __include: "na_style:/paging_hint" }
   # Windows 有、鼠鬚管沒有的：高亮列左側的圓角色條（mark）、滑鼠懸停反白的開關（鼠鬚管內建就會）。
   # 鼠鬚管的 shadow_size 是「光棒底下」的陰影，不是整個視窗的陰影，跟 Windows 的不是同一件事，所以不設。
@@ -61,6 +61,9 @@ patch:
   "style/font_point": { __include: "na_style:/mac_font_point" }
   "style/label_font_point": { __include: "na_style:/mac_label_font_point" } # 標籤／註釋比候選字小一截
   "style/comment_font_point": { __include: "na_style:/mac_label_font_point" }
+  # 編碼列另外一個字級（Windows 的編碼列跟候選字同大，小狼毫沒有分開的鍵）。原本跟候選字一樣大，
+  # 一整行注音加上游標、翻頁提示壓在候選上面太重；小一點才像候選窗的標題。字型沒設時沿用 font_face。
+  "style/preedit_font_point": { __include: "na_style:/mac_preedit_font_point" }
   # ── 配色 ──
   # 同樣用路徑鍵逐項加入，才不會蓋掉鼠鬚管內建的 native/solarized 等配色。
   # 顏色格式為 0xBBGGRR。

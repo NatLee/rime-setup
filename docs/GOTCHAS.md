@@ -381,6 +381,30 @@ pwsh tools\rime-test.ps1 -Mode labels -InputSeq su3
 要讓 ⇧2 在注音也能選字，只能把 `p_select_keys` 移到 `recognizer` **之前**，
 代價是不能再用 `@` 直接打 email（`abc@def.com` 那條路）—— 取捨題，目前選擇保留 email。
 
+### 方向鍵：一個鍵只有一個意思（不要再讓同一個鍵在兩種狀態下做不同的事）
+`element_bopomo.yaml`（上游）的 key_binder 讓方向鍵看狀態決定意思：段落有 `paging` 標記（「選字中」）時
+← → 翻頁、↑ 往上選；否則 ← 移游標、↑ 左移一個注音、Tab 回輸入列。實際用起來處處卡住（對過 librime 的 navigator）：
+- `paging` 按過 ↓ 就掛上、**不會自己拿掉**，之後 ← → 只能翻頁；Tab 只是把游標左移一格、沒拿掉標記，等於沒有出口。
+- ← 是 navigator 的 `Rewind`：只打一個音時是「左移一個字元」，游標跑進注音中間（`ㄋㄧ|3`）；
+  多個音節時一次跳一個音節，**會停在最左邊**（所有編碼前面，什麼都沒得轉換），再按一次繞回最後。
+- 試過兩種補法都失敗：「游標在中間就一律移游標」→ 游標移進去之後就不能翻頁；
+  「在第一個候選按 ↑ 回到編輯」→ 多按一下 ↑ 就變成移游標，一路移到最左邊。只要同一個鍵有兩種意思，就總有一種情境卡住。
+
+現在的規則（`processor_mix_apc_s2rm_ltk.lua` 的 `arrow_keys`，排在 key_binder 前面，那幾條規則就碰不到了）：
+
+| 鍵 | 意思 |
+|---|---|
+| ← → | 翻頁（沒有那一頁就不做事，**不會**變成移游標） |
+| ↑ ↓ | 選上一個／下一個候選 |
+| Shift+← → | 游標一次一個音節。最左停在第一個音節後面（選過前半段時停在已選部分後面、前綴段落停在前綴後面），最右停在最後，不繞圈 |
+| Tab | 選字時不做事 |
+
+- 音節切分點用 `composition:spans().vertices`。游標在中間時 librime 只組到游標為止，後面的切分點拿不到，所以在游標還在最後時記下來。
+- ← → 翻頁是「掛上 `paging` 再交給 key_binder」。**只在真的能翻時才掛**：`paging` 也會讓空白鍵變成上屏，
+  沒翻頁卻掛上的話，空白鍵就打不出一聲。
+- 游標後面的編碼會顯示成原本的按鍵（`ㄋㄧˇ|cl3`）：librime 只把游標前面組成注音，後面原樣附上（`Composition::GetPreedit`），
+  lua 改不了。這也是為什麼不讓 ← → 移游標 —— 只有主動按 Shift 才會看到這個畫面。
+
 ### 鼠鬚管沒有 `style/label_format`
 那是小狼毫的鍵。鼠鬚管用 `style/candidate_format`，佔位符是
 `[label]` `[candidate]` `[comment]`（也支援舊式 `%c` `%@`）。兩邊**不可互抄**。
@@ -528,7 +552,7 @@ key_binder 綁不了「單按右 Shift」；`ascii_composer/switch_key` 認得�
   | 視窗陰影 | `layout/shadow_radius` | **沒有**（`shadow_size` 是光棒底下的陰影，不是同一件事） |
 - 鼠鬚管這份排版是照原始碼的算法換算的，沒有在 Mac 上實際看過，上機後可能要微調數值。
 
-### 翻頁提示：Windows 用內建的 `< >`、Mac 用 lua 的「‹ 2 ›」
+### 翻頁提示：Windows 用內建的 `< >`、Mac 用 lua 的「‹ 2 ›」（Mac 的游標「|」也在同一支）
 安裝選項 `paging`，兩個平台同一個開關，實作完全不同。預設值在 `na_style.yaml`（`paging_hint`＋`weasel_paging` 兩個鍵，安裝腳本一起寫）。
 - **Windows**：小狼毫內建、在編碼列右側、可以點。關掉的做法是把配色裡的 `prevpage_color`／`nextpage_color`
   蓋成透明 `0x00000000`（小狼毫看到 alpha 為 0 就不畫）：`na_weasel.yaml` 每套配色最後一行
@@ -536,8 +560,12 @@ key_binder 綁不了「單按右 Shift」；`ascii_composer/switch_key` 認得�
   使用者在小狼毫「輸入法設定」對話框選的自訂配色沒有那行，管不到：`'/setup` 在那一項和最後的摘要會明講。
   用 librime 編譯過 `weasel.yaml` 確認：開＝原本的顏色、關＝九套都是 `0x00000000`。
 - **macOS**：鼠鬚管內建的 `show_paging` 是浮在候選窗外面左邊的三角形、還把候選窗往右推，不能調，所以關掉、
-  改由 `lua/processor_paging_hint.lua` 改 `segment.prompt`，在編碼列後面顯示 `1 ›`／`‹ 2 ›`／`‹ 3`。
+  改由 `lua/processor_preedit_hint.lua` 改 `segment.prompt`，在編碼列後面顯示 `1 ›`／`‹ 2 ›`／`‹ 3`。
   這支 lua 只在 distribution 是 Squirrel 時作用（`rime-test.ps1` 的沙盒自稱 Weasel，所以 Windows 的回歸不受影響）。
+- **Mac 的游標也是這支畫的**。librime 的軟游標是在游標位置插一個 `‸`（`soft_cursor`），又小又貼著注音，
+  看起來像聲調，游標在最後也畫。改成：lua 把 `soft_cursor` 關掉，游標在中間時在 prompt 最前面放「|」
+  （librime 本來就把 prompt 插在游標位置），在最後不畫。鼠鬚管換方案時會再把 `soft_cursor` 打開，
+  lua 在 `option_update_notifier` 裡記下它的值（＝是不是候選窗模式），再關掉。比對過：換掉游標不影響英文／日文 filter 的排序。
 - **Mac 上用的符號要先畫出來看**。`◂▸◃▹`、`◀▶◁▷` 不在粉圓、蘋方裡，四個會各自掉到不同的後備字型，空心跟實心大小差一大截；
   `▲▼△▽` 大小一致但太重。`‹ ›` 跟文字同一套字形、線條輕。（用 CoreText 照實際字型畫出來比過）
 - **prompt 是插在游標位置的**（`Composition::GetPreedit`）。游標移進編碼中間時不顯示，否則會把編碼切成兩半。
