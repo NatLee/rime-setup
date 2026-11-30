@@ -14,6 +14,9 @@
 #   → 本專案已改成不設它、選字交給 lua_processor@p_select_keys。詳見 docs/GOTCHAS.md。
 
 patch:
+  # 切換提示（切換語言／中英時跳出來的那個提示）。安裝選項：appropriate 顯示／never 不顯示，見 na_style.yaml。
+  show_notifications_when: { __include: "na_style:/mac_notify" }
+
   # ── 終端機類 App 預設英文（對應 Windows 端的 cmd/terminal 設定）──
   "app_options/com.apple.Terminal/ascii_mode": true
   "app_options/com.googlecode.iterm2/ascii_mode": true
@@ -30,7 +33,7 @@ patch:
   #   na_style.custom.yaml（打 '/setup 即可重選）。別在這裡直接寫死。
   "style/candidate_list_layout": { __include: "na_style:/candidate_list_layout" } # stacked 直排／linear 橫排
   "style/text_orientation": horizontal
-  "style/inline_preedit": false # 編碼列顯示在候選窗內（同 Windows）
+  "style/inline_preedit": { __include: "na_style:/inline_preedit" } # 安裝選項「編碼列位置」：false 在候選窗內（預設）／true 顯示在打字的位置
 
   "style/color_scheme": { __include: "na_style:/theme" }
   "style/color_scheme_dark": { __include: "na_style:/theme_dark?" } # 空值（~）＝深色模式也不換

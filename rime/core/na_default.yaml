@@ -19,7 +19,9 @@ patch:
     Control_L: noop
     Control_R: noop
     Shift_L: commit_code
-    Shift_R: noop # 右 Shift 留給「循環切換語言」（lua_processor@schema_cycle），不切中英
+    # 右 Shift 留給「循環切換語言」（lua_processor@schema_cycle），不切中英：noop。
+    # 安裝選項把循環關掉時是 commit_code（跟左 Shift 一樣切中英）。預設值與說明見 na_menu.yaml。
+    Shift_R: { __include: "na_menu:/shift_r" }
   "key_binder/bindings":
     - {accept: "Control+p", send: Up, when: composing}
     - {accept: "Control+n", send: Down, when: composing}
@@ -79,6 +81,7 @@ patch:
   # 單按右 Shift 循環切換語言（lua_processor@schema_cycle）時要跳過的方案：
   # 偶爾才用的不排進循環，否則要按很多下才繞得回注音。它們仍可從方案選單（Ctrl+`）選。
   schema_cycle:
+    enabled: { __include: "na_menu:/cycle" } # 安裝選項「右 Shift 換語言」，預設值見 na_menu.yaml
     skip: [ allbpm, fullshape, easy_en_upper, easy_en_lcomment, symbols_bpmf ]
   "switcher/fix_schema_list_order": true
   "switcher/hotkeys":

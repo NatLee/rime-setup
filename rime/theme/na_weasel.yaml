@@ -13,6 +13,9 @@
 # 「小狼毫設定對話框與 *.custom.yaml」。
 
 patch:
+  # 切換提示（切換語言／中英時游標旁那個過一秒多自己消失的提示）。安裝選項，預設關，
+  # 原因見 na_style.yaml「切換提示」：小狼毫 0.17.4 在提示還在時會當掉。
+  show_notifications: { __include: "na_style:/weasel_notify" }
   app_options:
     cmd.exe:
       ascii_mode: true
@@ -31,7 +34,7 @@ patch:
     color_scheme: { __include: "na_style:/theme" }
     color_scheme_dark: { __include: "na_style:/theme_dark?" } # 空值（~）＝深色模式也不換
     horizontal: { __include: "na_style:/horizontal" } # false 直排／true 橫排
-    inline_preedit: false # FALSE 雙行顯示（編碼列在候選窗內）
+    inline_preedit: { __include: "na_style:/inline_preedit" } # 安裝選項「編碼列位置」：false 在候選窗內（預設）／true 顯示在打字的位置
     preedit_type: composition
     display_tray_icon: true
     # ── 候選窗的長相（設計說明見 docs/GOTCHAS.md「候選窗樣式」）──

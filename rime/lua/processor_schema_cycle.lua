@@ -22,6 +22,9 @@
   切過去之後是由新方案自己的 processor 鏈接手，沒掛的方案就切不走了。
   na_default.yaml 的 switch_key 也要把 Shift_R 設成 noop，否則右 Shift 同時會切中英。
 
+■ 可以關掉：安裝選項「右 Shift 換語言」（'/setup）。關掉時 build/default.yaml 的 schema_cycle/enabled 是 false，
+  這裡就什麼鍵都不接；右 Shift 改由 switch_key 當成中英切換（na_menu.yaml 的 cycle／shift_r 兩個鍵）。
+
 ■ 想換成別的鍵：改下面的 CYCLE_KEY（例如右 Ctrl 是 0xffe4），並把 switch_key 裡對應的鍵設成 noop。
 --]]
 
@@ -36,11 +39,12 @@ local kAccepted, kNoop = 1, 2
 --   schema_cycle:
 --     skip:
 --       - allbpm
+-- 回傳：循環清單、有沒有開（schema_cycle 底下的 enabled: false ＝關；沒有這個鍵＝開）
 local function load_schema_list()
-  local all, skip = {}, {}
+  local all, skip, enabled = {}, {}, true
   local path = rime_api.get_user_data_dir() .. "/build/default.yaml"
   local f = io.open(path, "r")
-  if not f then return all end
+  if not f then return all, enabled end
   local section = nil
   for line in f:lines() do
     local top = line:match("^([%w_]+):")
@@ -52,6 +56,7 @@ local function load_schema_list()
     elseif section == "schema_cycle" then
       local id = line:match("^%s+%-%s*([%w_%.%-]+)%s*$")
       if id then skip[id] = true end
+      if line:match("^%s+enabled:%s*false%s*$") then enabled = false end
     end
   end
   f:close()
@@ -59,11 +64,11 @@ local function load_schema_list()
   for _, id in ipairs(all) do
     if not skip[id] then list[#list + 1] = id end
   end
-  return list
+  return list, enabled
 end
 
 local function init(env)
-  env.schema_list = load_schema_list()
+  env.schema_list, env.enabled = load_schema_list()
   env.pending = false
 end
 
@@ -80,6 +85,7 @@ local function next_schema_id(env)
 end
 
 local function processor(key, env)
+  if not env.enabled then return kNoop end
   if key.keycode ~= CYCLE_KEY then
     -- 按了別的鍵＝右 Shift 是拿來當修飾鍵用的，不算單按。放開別的鍵不影響。
     if not key:release() then env.pending = false end

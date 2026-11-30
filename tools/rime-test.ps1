@@ -508,6 +508,22 @@ switch ($Mode) {
     # 切到別的方案後還打得出字（新方案的元件有正常載入）
     Tap; $c2 = @(Get-Cands 'sakura' 3)
     Check '切到第 2 個方案後仍可輸入' ($c2.Count -gt 0) $true
+    # 安裝選項把它關掉（build\default.yaml 的 schema_cycle/enabled: false）：右 Shift 什麼都不換。
+    # lua 是在 session 建立時讀那個檔，所以改完開一個新的 session 來試，試完把檔還原。
+    $dy = "$Sandbox\build\default.yaml"; $orig = [IO.File]::ReadAllText($dy); $stamp = (Get-Item -LiteralPath $dy).LastWriteTimeUtc
+    $off = $orig -replace '(?m)^(\s+enabled:\s*)true(\s*)$', '${1}false${2}'
+    Check '設定檔裡有 enabled 這個鍵' ($off -ne $orig) $true
+    try {
+      [IO.File]::WriteAllText($dy, $off, (New-Object Text.UTF8Encoding $false))
+      $s2 = [RimeT]::RimeCreateSession()
+      [RimeT]::RimeSelectSchema($s2, $list[0]) | Out-Null
+      [RimeT]::RimeSimulateKeySequence($s2, '{Shift_R}{Release+Shift_R}') | Out-Null
+      $b = New-Object byte[] 128; [RimeT]::RimeGetCurrentSchema($s2, $b, [UIntPtr]128) | Out-Null
+      Check '選項關掉後右 Shift 不換語言' ([Text.Encoding]::UTF8.GetString($b).TrimEnd([char]0)) $list[0]
+      [RimeT]::RimeDestroySession($s2) | Out-Null
+    } finally {
+      [IO.File]::WriteAllText($dy, $orig, (New-Object Text.UTF8Encoding $false)); (Get-Item -LiteralPath $dy).LastWriteTimeUtc = $stamp
+    }
     Write-Host ''
     Write-Host ("  {0} PASS / {1} FAIL" -f $pass, $fail) -ForegroundColor $(if ($fail) { 'Red' } else { 'Green' })
   }
@@ -696,6 +712,10 @@ switch ($Mode) {
       Check 'G02 repo 的配色定義有接上'          ([RimeT]::ConfigString('weasel', "preset_color_schemes/$pick/name") -ne '(none)') $true
       Check 'G03 repo 的全域設定有接上'          ([RimeT]::ConfigString('default', 'schema_cycle/skip/@0') -ne '(none)') $true
       $allSchemas = Schemas
+      function Cfg([string]$file, [string]$key) { Compile; [RimeT]::ConfigString($file, $key) }
+      # 切換提示預設關（小狼毫 0.17.4 在提示還在時會當掉，見 GOTCHAS「切換提示」）；右 Shift 換語言預設開
+      Check 'N01 切換提示預設關'                 (Cfg 'weasel' 'show_notifications') 'false'
+      Check 'N02 右 Shift 換語言預設開'          ((Cfg 'default' 'schema_cycle/enabled') + '／' + (Cfg 'default' 'ascii_composer/switch_key/Shift_R')) 'true／noop'
 
       # ── 配色 ──
       Check 'G04 對話框存檔成功'                 ([RimeT]::DialogPickColorScheme($pick)) $true
@@ -743,19 +763,33 @@ switch ($Mode) {
       Check 'G29 自訂配色被 setup 取代'          (Color) 'NatLight'
 
       # ── 選項畫面（方向鍵那個）：照按鍵腳本操作，看寫出來的設定對不對 ──
-      # 畫面上的順序：外觀＝主題、深色模式、排列、字級、字型、翻頁提示；輸入＝emoji、語言、釋義。
+      # 畫面上的順序：外觀＝主題、深色模式、排列、字級、字型、翻頁提示、編碼列位置；輸入＝emoji、語言、釋義、右 Shift 換語言、切換提示、每頁候選數。
       # 現在的狀態：主題 light、語言只有日文、沒有對話框那邊的自訂。
       Check 'S01 → 再 Enter：主題換下一個'       ((Setup '' 'Right,Enter') -and (Color) -eq 'NatFluent') $true
       Check 'S02 → 再 Esc：取消，什麼都不變'     ((Setup '' 'Right,Right,Escape') -and (Color) -eq 'NatFluent') $true
       Check 'S03 → 再 Backspace：還原那一項'     ((Setup '' 'Right,Backspace,Enter') -and (Color) -eq 'NatFluent') $true
       Check 'S04 ← 會繞回最後一個'               ((Setup '' 'Left,Left,Left,Enter') -and (Color) -eq 'NatLee') $true
-      Check 'S05 語言：移到韓文、空白鍵勾起來'   ((Setup '' 'Down,Down,Down,Down,Down,Down,Down,Right,Space,Enter') -and (Schemas) -eq 'bopomo_onionplus,jpnin1,hangeul_hnc') $true
+      Check 'S05 語言：移到韓文、空白鍵勾起來'   ((Setup '' 'Down,Down,Down,Down,Down,Down,Down,Down,Right,Space,Enter') -and (Schemas) -eq 'bopomo_onionplus,jpnin1,hangeul_hnc') $true
       Check 'S06 數字鍵跳到那一項（3＝排列）'    ((Setup '' '3,Right,Enter') -and ((Text 'na_style.custom.yaml') -match '(?m)^  horizontal: true')) $true
       # 對話框選了不是這套的配色：畫面上那一項顯示「自訂」，沒動它就原樣留著；動了再 Backspace 也要回到自訂
       [void][RimeT]::DialogPickColorScheme('my_own_scheme')
       Check 'S07 自訂配色：沒動那一項就留著'     ((Setup '' 'Down,Down,Right,Enter') -and (Color) -eq 'my_own_scheme') $true
       Check 'S08 自訂配色：動了再還原，仍是自訂' ((Setup '' 'Right,Right,Backspace,Enter') -and (Color) -eq 'my_own_scheme') $true
       Check 'S09 自訂配色：改選主題就取代它'     ((Setup '' 'Right,Enter') -and (Color) -eq 'NatLee') $true
+
+      # ── 切換提示、右 Shift 換語言、每頁候選數（選項畫面的最後三項）、編碼列位置 ──
+      Check 'N03 -Notify on：提示打開'           ((Setup '-Notify on') -and (Cfg 'weasel' 'show_notifications') -eq 'true') $true
+      Check 'N04 選項畫面倒數第二項換回關'       ((Setup '' 'End,Up,Right,Enter') -and (Cfg 'weasel' 'show_notifications') -eq 'false') $true
+      Check 'N05 預設值不寫進方案清單的檔'       ((Text 'na_menu.custom.yaml') -match 'cycle') $false
+      Check 'N06 -Cycle off：右 Shift 改切中英'  ((Setup '-Cycle off') -and ((Cfg 'default' 'schema_cycle/enabled') + '／' + (Cfg 'default' 'ascii_composer/switch_key/Shift_R')) -eq 'false／commit_code') $true
+      Check 'N07 沒指定就沿用上次（還是關）'     ((Setup '') -and (Cfg 'default' 'schema_cycle/enabled') -eq 'false') $true
+      Check 'N08 選項畫面倒數第三項換回開'       ((Setup '' 'End,Up,Up,Right,Enter') -and ((Cfg 'default' 'schema_cycle/enabled') + '／' + (Cfg 'default' 'ascii_composer/switch_key/Shift_R')) -eq 'true／noop') $true
+      Check 'P01 編碼列預設在候選窗裡'           (Cfg 'weasel' 'style/inline_preedit') 'false'
+      Check 'P02 -Preedit inline'                ((Setup '-Preedit inline') -and (Cfg 'weasel' 'style/inline_preedit') -eq 'true') $true
+      Check 'P03 選項畫面第 7 項換回候選窗'      ((Setup '' 'Down,Down,Down,Down,Down,Down,Right,Enter') -and (Cfg 'weasel' 'style/inline_preedit') -eq 'false') $true
+      Check 'P04 -PageSize 4 寫進選項檔'         ((Setup '-PageSize 4') -and ((Text 'na_input.custom.yaml') -match '(?m)^  page_size: 4$')) $true
+      Check 'P05 選項畫面最後一項換一個（4→6）'  ((Setup '' 'End,Right,Enter') -and ((Text 'na_input.custom.yaml') -match '(?m)^  page_size: 6$')) $true
+      Check 'P06 不認得的值會被擋下'             (Setup '-PageSize 9') $false
 
       # ── 舊版面升級：weasel.custom.yaml 整個是 repo 的內容＋檔尾有對話框選的配色 ──
       [IO.File]::WriteAllText((Join-Path $Sandbox 'weasel.custom.yaml'), "patch:`n  style:`n    color_scheme: { __include: `"na_options:/theme`" }`n`n  `"style/color_scheme`": $pick`n")

@@ -36,6 +36,10 @@ param(
     [string]$Size,       # small | medium | large（候選字級）
     [string]$Font,       # huninn（粉圓體，沒裝會自動下載）| system（系統內建）
     [string]$Paging,     # on | off（翻頁提示：編碼列右側可以點的 < >）
+    [string]$Notify,     # on | off（切換提示：切換語言／中英時在游標旁顯示方案名稱或中英圖示）
+    [string]$Cycle,      # on | off（單按右 Shift 換下一個語言；off＝右 Shift 跟左 Shift 一樣切中英）
+    [string]$PageSize,   # 4 | 5 | 6（注音每頁顯示幾個候選）
+    [string]$Preedit,    # window（編碼列在候選窗裡）| inline（注音直接顯示在正在打字的位置）
     [string]$Emoji,      # on | off
     [string]$Langs,      # ja,ko,en,extra 任意組合；none＝只留注音
     [string]$Gloss,      # zh | en | ja
@@ -47,7 +51,7 @@ param(
 )
 
 function Install-NaPlus {
-    param($Theme, $Dark, $Layout, $Size, $Font, $Paging, $Emoji, $Langs, $Gloss, [bool]$Yes, [bool]$NoDeploy, $Repo, $Branch, $RimeDir)
+    param($Theme, $Dark, $Layout, $Size, $Font, $Paging, $Notify, $Cycle, $PageSize, $Preedit, $Emoji, $Langs, $Gloss, [bool]$Yes, [bool]$NoDeploy, $Repo, $Branch, $RimeDir)
 
     $ErrorActionPreference = 'Stop'
 
@@ -158,6 +162,14 @@ function Install-NaPlus {
     $layoutItems = @( @('vertical', '直排（預設）'), @('horizontal', '橫排') )
     $emojiItems  = @( @('on', '開：候選裡附帶對應的 emoji（預設）'), @('off', '關') )
     $pagingItems = @( @('on', '開：編碼列右側顯示可以點的 < >，還能往哪邊翻，那邊就是主題色（預設）'), @('off', '關') )
+    # 切換提示預設關：小狼毫 0.17.4 在提示還沒消失時，App 裡的游標一動就可能整個當掉（原委見 docs\GOTCHAS.md「切換提示」）
+    $notifyItems = @( @('off', '關：切換語言／中英時不跳提示（預設）'),
+                      @('on',  '開：游標旁顯示方案名稱／中英圖示。⚠ 小狼毫 0.17.4 可能因此當掉') )
+    $cycleItems  = @( @('on', '開：單按右 Shift 換下一個語言（預設）'), @('off', '關：右 Shift 跟左 Shift 一樣，切換中英') )
+    # 最多 6 個：選字是 ⇧1～⇧6，標籤也只有六個（bopomo_onionplus.custom.yaml）
+    $pageSizeItems = @( @('6', '6 個（預設）'), @('5', '5 個'), @('4', '4 個') )
+    $preeditItems  = @( @('window', '候選窗：打到一半的注音顯示在候選窗最上面那一行（預設）'),
+                        @('inline', '行內：注音直接顯示在正在打字的位置，候選窗只剩候選（翻頁提示不會顯示）') )
     $langItems   = @(
         @('ja',    '日文'),
         @('ko',    '韓文'),
@@ -176,7 +188,7 @@ function Install-NaPlus {
     $fontItems  = @( @('huninn', '粉圓體：圓潤的開源字型 jf open 粉圓（預設；沒裝會自動下載安裝，約 5 MB）'), @('system', '系統字型：微軟正黑體') )
     $glossMap   = @{ zh = 0; en = 1; ja = 2 }
 
-    $defaults = @{ theme = 'matcha'; dark = 'auto'; size = 'medium'; font = 'huninn'; paging = 'on'; layout = 'vertical'; emoji = 'on'; langs = 'ja,ko,en,extra'; gloss = 'zh' }
+    $defaults = @{ theme = 'matcha'; dark = 'auto'; size = 'medium'; font = 'huninn'; paging = 'on'; layout = 'vertical'; emoji = 'on'; langs = 'ja,ko,en,extra'; gloss = 'zh'; cycle = 'on'; notify = 'off'; pagesize = '6'; preedit = 'window' }
 
     # ── 開始 ──────────────────────────────────────────────────────────
     Say ''
@@ -450,7 +462,8 @@ function Install-NaPlus {
 
     $opt = @{}
     $given = @{ theme = (Pick $Theme 'NA_THEME'); dark = (Pick $Dark 'NA_DARK'); size = (Pick $Size 'NA_SIZE'); font = (Pick $Font 'NA_FONT'); paging = (Pick $Paging 'NA_PAGING'); layout = (Pick $Layout 'NA_LAYOUT'); emoji = (Pick $Emoji 'NA_EMOJI')
-                langs = (Pick $Langs 'NA_LANGS'); gloss = (Pick $Gloss 'NA_GLOSS') }
+                langs = (Pick $Langs 'NA_LANGS'); gloss = (Pick $Gloss 'NA_GLOSS'); cycle = (Pick $Cycle 'NA_CYCLE'); notify = (Pick $Notify 'NA_NOTIFY')
+                pagesize = (Pick $PageSize 'NA_PAGESIZE'); preedit = (Pick $Preedit 'NA_PREEDIT') }
     $edited = @{}   # 這次明確指定過的項目（參數／環境變數／在選項畫面改過）
     foreach ($k in $defaults.Keys) {
         if ($given[$k])     { $opt[$k] = $given[$k].ToLower(); $edited[$k] = $true }
@@ -465,7 +478,7 @@ function Install-NaPlus {
     if ($opt.theme -eq 'auto') { $opt.theme = 'light'; if (-not $given.dark) { $opt.dark = 'auto' } }
 
     if ($interactive) {
-        # 全部設定。這裡的順序是「輸入編號」版本的 1~9，跟 macOS 的 install.sh 一致，不要動；
+        # 全部設定。這裡的順序是「輸入編號」版本的編號，跟 macOS 的 install.sh 一致，不要動（新的項目加在最後面）；
         # 選項畫面會照 group 重新排成兩組：外觀（看得到的）與輸入（打字時的行為）。
         # ask 是「輸入編號」版本問的那句；hint 是選項畫面底下那行「這一項在做什麼」。
         $rows = @(
@@ -477,7 +490,11 @@ function Install-NaPlus {
             @{ key = 'langs';  group = '輸入'; title = '選單裡的語言'; items = $langItems;   ask = '方案選單要放哪些語言（注音一定有）'; multi = $true; hint = '方案選單與右 Shift 循環裡要放哪些語言（注音一定有）。←→ 移動，空白鍵勾選。' },
             @{ key = 'gloss';  group = '輸入'; title = '釋義語言　　'; items = $glossItems;  ask = '日文／英文候選的釋義要用哪種語言顯示'; hint = '日文、英文候選旁邊的釋義，用哪種語言顯示。' },
             @{ key = 'font';   group = '外觀'; title = '候選字型　　'; items = $fontItems;   ask = '候選字型'; hint = '候選字用哪一套字型。' },
-            @{ key = 'paging'; group = '外觀'; title = '翻頁提示　　'; items = $pagingItems; ask = '翻頁提示（編碼列右側可以點的 < >）'; hint = '編碼列右側要不要顯示可以點的 < >，看得出前後還有沒有候選。' }
+            @{ key = 'paging'; group = '外觀'; title = '翻頁提示　　'; items = $pagingItems; ask = '翻頁提示（編碼列右側可以點的 < >）'; hint = '編碼列右側要不要顯示可以點的 < >，看得出前後還有沒有候選。' },
+            @{ key = 'cycle';  group = '輸入'; title = '右 Shift 換語言'; items = $cycleItems; ask = '單按右 Shift 換下一個語言'; hint = '單按右 Shift 要不要換到下一個語言（注音 → 日文 → 韓文 → 英文 → 回到注音）。' },
+            @{ key = 'notify'; group = '輸入'; title = '切換提示　　'; items = $notifyItems; ask = '切換提示（切換語言／中英時在游標旁顯示方案名稱或中英圖示）'; hint = '切換語言或中英時，要不要在游標旁跳出提示（方案名稱、中／英圖示）。' },
+            @{ key = 'pagesize'; group = '輸入'; title = '每頁候選數　'; items = $pageSizeItems; ask = '注音每頁顯示幾個候選'; hint = '注音方案每一頁顯示幾個候選（用 ⇧1～⇧6 選字，所以最多 6 個）。日文、韓文、英文等獨立方案不受影響。' },
+            @{ key = 'preedit';  group = '外觀'; title = '編碼列位置　'; items = $preeditItems;  ask = '編碼列位置（打到一半的注音顯示在哪裡）'; hint = '打到一半的注音顯示在哪裡：候選窗最上面那一行，或直接顯示在正在打字的位置。' }
         )
         function Show-Value($row) {
             $v = $opt[$row.key]
@@ -626,6 +643,11 @@ function Install-NaPlus {
             # 畫面上照組別排（外觀在前、輸入在後）。這是函式自己的 $rows，外面那份「輸入編號」用的順序不受影響
             $rows = @($rows | Where-Object { $_.group -eq '外觀' }) + @($rows | Where-Object { $_.group -eq '輸入' })
             $focus = 0; $chip = 0
+            # 版面的列號跟著項目數走（標題第 1 列、項目從第 3 列開始，每一組前面一行組名、組與組之間空一行）：
+            # 最後一項下面空一行是說明（兩行），緊接著「改了什麼」，再空一行是按鍵提示。
+            # 排得這麼緊是為了 13 個項目剛好 24 列 —— macOS「終端機」預設就這麼高，多一列它就退回輸入編號的版本。
+            $yLast = 2 + $rows.Count + 2 * (@($rows | ForEach-Object { $_.group } | Select-Object -Unique).Count - 1)
+            $yHelp = $yLast + 2; $yDiff = $yHelp + 2; $yKeys = $yDiff + 2; $yEnd = $yKeys + 1
             $queue = $null
             if ($scriptKeys) { $queue = New-Object System.Collections.Queue; foreach ($k in ($scriptKeys -split '[,\s]+' | Where-Object { $_ })) { $queue.Enqueue($k) } }
             $dump = Pick '' 'NA_TUI_DUMP'
@@ -642,13 +664,13 @@ function Install-NaPlus {
                 }
 
                 Put "${CSI}?25l"
-                for ($r = 1; $r -le 23; $r++) { Put ((At $r 1) + "${CSI}2K") }
-                Put ((At 2 3) + $kBold + '注音Na+ 設定' + $kReset)
-                if ($note) { Put ((At 2 18) + $kDim + (Fit $note ($cols - 20)) + $kReset) }
+                for ($r = 1; $r -le $yEnd; $r++) { Put ((At $r 1) + "${CSI}2K") }
+                Put ((At 1 3) + $kBold + '注音Na+ 設定' + $kReset)
+                if ($note) { Put ((At 1 18) + $kDim + (Fit $note ($cols - 20)) + $kReset) }
 
                 # ── 左邊：選項 ──
                 # 每一組前面一行灰色的組名，組與組之間空一行（相近的東西靠在一起，掃一眼就找得到）
-                $top = 4; $xLabel = 5; $xValue = 22
+                $top = 2; $xLabel = 5; $xValue = 22
                 $y = $top - 1; $group = ''
                 for ($i = 0; $i -lt $rows.Count; $i++) {
                     $row = $rows[$i]; $on = ($i -eq $focus)
@@ -694,8 +716,8 @@ function Install-NaPlus {
                 if ($row.key -eq 'paging' -and (Is-Custom 'theme')) {
                     $more = "現在用的是在小狼毫對話框選的「$guiTheme」，這一項管不到它：它的 < > 照它自己的配色設定。"
                 }
-                Put ((At 17 3) + (Fit $help ($cols - 4)))
-                Put ((At 18 3) + $kDim + (Fit $more ($cols - 4)) + $kReset)
+                Put ((At $yHelp 3) + (Fit $help ($cols - 4)))
+                Put ((At ($yHelp + 1) 3) + $kDim + (Fit $more ($cols - 4)) + $kReset)
 
                 # ── 改了什麼 ──
                 $diff = @()
@@ -708,14 +730,14 @@ function Install-NaPlus {
                     # 一行放得下就列出「舊 → 新」；放不下改成只列改了哪幾項（寧可少講，也不要被截掉一半）
                     $line = '已修改　' + ($diff -join '　｜　')
                     if ((Cells $line) -gt ($cols - 4)) { $line = ('已修改 {0} 項　' -f $diff.Count) + (($diff | ForEach-Object { ($_ -split '：', 2)[0] }) -join '、') }
-                    Put ((At 20 1) + $kAccent + '●' + $kReset + (At 20 3) + (Fit $line ($cols - 4)))
+                    Put ((At $yDiff 1) + $kAccent + '●' + $kReset + (At $yDiff 3) + (Fit $line ($cols - 4)))
                 }
-                else { Put ((At 20 3) + $kDim + '還沒有修改。直接按 Enter 就是什麼都不改。' + $kReset) }
+                else { Put ((At $yDiff 3) + $kDim + '還沒有修改。直接按 Enter 就是什麼都不改。' + $kReset) }
 
                 # ── 按鍵提示（每一段各自定位，箭頭字元寬度算錯也不會擠到後面）──
                 $hints = @(@('↑↓', '選項目'), @('←→', '換一個'), @('空白', '勾選'), @('Backspace', '還原這一項'), @('Enter', '套用'), @('Esc', '取消'))
                 $x = 3
-                foreach ($h in $hints) { Put ((At 22 $x) + $kAccent + $h[0] + $kReset + ' ' + $kDim + $h[1] + $kReset); $x += (Cells $h[0]) + (Cells $h[1]) + 4 }
+                foreach ($h in $hints) { Put ((At $yKeys $x) + $kAccent + $h[0] + $kReset + ' ' + $kDim + $h[1] + $kReset); $x += (Cells $h[0]) + (Cells $h[1]) + 4 }
 
                 # ── 右邊：用主題真正的顏色畫一個候選窗 ──
                 $px = 70; $pw = 32
@@ -741,9 +763,12 @@ function Install-NaPlus {
                         for ($k = 0; $k -lt $tall; $k++) { Block ($top + $k) $px $pw $frame }
                         for ($k = 1; $k -lt $tall - 1; $k++) { Block ($top + $k) $ix $iw $back }
                         # 編碼列：已確定的部分＋高亮段，右側是翻頁箭頭（翻頁提示開的時候；第一頁 < 是一般文字色＝不能往前）
-                        Ink ($top + 1) ($ix + 2) 'ㄋㄧ' $text $back $false
-                        Ink ($top + 1) ($ix + 7) ' ㄏㄠ ' $hText $hBack $false
-                        if ($opt.paging -eq 'on') {
+                        # 編碼列位置選「行內」時候選窗裡沒有這一行（翻頁箭頭也跟著沒有），那一列留白
+                        if ($opt.preedit -ne 'inline') {
+                            Ink ($top + 1) ($ix + 2) 'ㄋㄧ' $text $back $false
+                            Ink ($top + 1) ($ix + 7) ' ㄏㄠ ' $hText $hBack $false
+                        }
+                        if ($opt.paging -eq 'on' -and $opt.preedit -ne 'inline') {
                             Ink ($top + 1) ($ix + $iw - 6) '<' $label $back $false
                             Ink ($top + 1) ($ix + $iw - 3) '>' $page $back $true
                         }
@@ -772,7 +797,7 @@ function Install-NaPlus {
                         Put ((At ($top + $tall) $px) + $kDim + (Fit $caption $pw) + $kReset)
                     }
                 }
-                Put (At 23 1)
+                Put (At $yEnd 1)
                 return $sb.ToString()
             }
 
@@ -846,7 +871,7 @@ function Install-NaPlus {
         if (-not $useScreen -and -not (Pick '' 'NA_PLAIN')) {
             try {
                 $useScreen = [bool]$Host.UI.SupportsVirtualTerminal -and -not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected -and
-                             [Console]::WindowWidth -ge 72 -and [Console]::WindowHeight -ge 24
+                             [Console]::WindowWidth -ge 72 -and [Console]::WindowHeight -ge ($rows.Count + 11)
             } catch { $useScreen = $false }
         }
         if ($useScreen) {
@@ -895,6 +920,10 @@ function Install-NaPlus {
     if ('vertical', 'horizontal' -notcontains $opt.layout) { Die "不認得的排列：$($opt.layout)（可用：vertical horizontal）" }
     if ('on', 'off' -notcontains $opt.emoji) { Die "不認得的 emoji 設定：$($opt.emoji)（可用：on off）" }
     if ('on', 'off' -notcontains $opt.paging) { Die "不認得的翻頁提示設定：$($opt.paging)（可用：on off）" }
+    if ('on', 'off' -notcontains $opt.notify) { Die "不認得的切換提示設定：$($opt.notify)（可用：on off）" }
+    if ('on', 'off' -notcontains $opt.cycle) { Die "不認得的右 Shift 換語言設定：$($opt.cycle)（可用：on off）" }
+    if ('4', '5', '6' -notcontains $opt.pagesize) { Die "不認得的每頁候選數：$($opt.pagesize)（可用：4 5 6）" }
+    if ('window', 'inline' -notcontains $opt.preedit) { Die "不認得的編碼列位置：$($opt.preedit)（可用：window inline）" }
     if (-not $glossMap.ContainsKey($opt.gloss)) { Die "不認得的釋義語言：$($opt.gloss)（可用：zh en ja）" }
     if ('huninn', 'system' -notcontains $opt.font) { Die "不認得的字型：$($opt.font)（可用：huninn system）" }
 
@@ -956,6 +985,11 @@ function Install-NaPlus {
     # 翻頁提示關掉：小狼毫的 < > 是把配色裡的兩個翻頁顏色蓋成透明（見 na_weasel.yaml）；Mac 的 lua 看 paging_hint
     $pagingHint = 'true'; $weaselPaging = '{}'
     if ($opt.paging -eq 'off') { $pagingHint = 'false'; $weaselPaging = '{ prevpage_color: "0x00000000", nextpage_color: "0x00000000" }' }
+    # 切換提示：小狼毫看 show_notifications（true／false），鼠鬚管看 show_notifications_when（appropriate／never）
+    $weaselNotify = 'false'; $macNotify = 'never'
+    if ($opt.notify -eq 'on') { $weaselNotify = 'true'; $macNotify = 'appropriate' }
+    $inlinePreedit = 'false'
+    if ($opt.preedit -eq 'inline') { $inlinePreedit = 'true' }
     $emojiNum = 1
     if ($opt.emoji -eq 'off') { $emojiNum = 0 }
     $scheme = $themeMap[$opt.theme]
@@ -996,7 +1030,7 @@ function Install-NaPlus {
         "# na_style.custom.yaml — 個人選項：候選窗的長相（由 '/setup 產生，不進版控）",
         "# 想換：輸入法裡打 '/setup；或手動改下面的值後重新部署。各鍵說明見 na_style.yaml。",
         $note,
-        "# na-options: theme=$($opt.theme) dark=$($opt.dark) layout=$($opt.layout) size=$($opt.size) font=$($opt.font) paging=$($opt.paging)",
+        "# na-options: theme=$($opt.theme) dark=$($opt.dark) layout=$($opt.layout) size=$($opt.size) font=$($opt.font) paging=$($opt.paging) notify=$($opt.notify) preedit=$($opt.preedit)",
         'patch:',
         "  theme: $scheme",
         "  theme_dark: $schemeDark",
@@ -1012,23 +1046,31 @@ function Install-NaPlus {
         "  horizontal: $horizontal",
         "  candidate_list_layout: $mac",
         "  paging_hint: $pagingHint",
-        "  weasel_paging: $weaselPaging"
+        "  weasel_paging: $weaselPaging",
+        "  weasel_notify: $weaselNotify",
+        "  mac_notify: $macNotify",
+        "  inline_preedit: $inlinePreedit"
     )
     Write-Option $inputFile @(
         "# na_input.custom.yaml — 個人選項：輸入時的行為（由 '/setup 產生，不進版控）",
         "# 想換：輸入法裡打 '/setup；或手動改下面的值後重新部署。各鍵說明見 na_input.yaml。",
         $note,
-        "# na-options: emoji=$($opt.emoji) gloss=$($opt.gloss)",
+        "# na-options: emoji=$($opt.emoji) gloss=$($opt.gloss) pagesize=$($opt.pagesize)",
         'patch:',
         "  emoji: $emojiNum",
-        "  gloss: $($glossMap[$opt.gloss])"
+        "  gloss: $($glossMap[$opt.gloss])",
+        "  page_size: $($opt.pagesize)"
     )
     $m = New-Object System.Collections.Generic.List[string]
     $m.Add("# na_menu.custom.yaml — 個人選項：方案選單裡的語言（由 '/setup 產生，不進版控）")
     $m.Add("# 想換：輸入法裡打 '/setup；或手動改下面的清單後重新部署。說明見 na_menu.yaml。")
     $m.Add($note)
-    $m.Add("# na-options: langs=$($opt.langs)")
+    # 右 Shift 換語言：只有關掉時才寫。這個檔一變，所有方案都要重編（見 na_menu.yaml 檔頭），
+    # 預設值也寫的話，每個人更新後第一次進 '/setup 就白等一輪。
+    $cycleNote = ''; if ($opt.cycle -eq 'off') { $cycleNote = ' cycle=off' }
+    $m.Add("# na-options: langs=$($opt.langs)$cycleNote")
     $m.Add('patch:')
+    if ($opt.cycle -eq 'off') { $m.Add('  cycle: false'); $m.Add('  shift_r: commit_code') }
     $m.Add('  schema_list:')
     $m.Add('    - { schema: bopomo_onionplus } # 注音Na+')
     foreach ($l in $langSchemas.Keys) {
@@ -1043,7 +1085,7 @@ function Install-NaPlus {
     if ($opt.paging -eq 'off' -and $guiTheme -and -not $guiThemeKnown -and -not $edited.theme) {
         Warn "翻頁提示關掉只對這套的主題有效。現在用的「$guiTheme」是在小狼毫對話框選的，它的配色如果有翻頁顏色，< > 還是會出現。"
     }
-    Say "    主題 $themeShown｜深色模式 $($opt.dark)｜排列 $($opt.layout)｜字級 $($opt.size)｜字型 $($opt.font)｜翻頁提示 $($opt.paging)｜emoji $($opt.emoji)｜語言 $langsShown｜釋義 $($opt.gloss)"
+    Say "    主題 $themeShown｜深色模式 $($opt.dark)｜排列 $($opt.layout)｜字級 $($opt.size)｜字型 $($opt.font)｜翻頁提示 $($opt.paging)｜emoji $($opt.emoji)｜語言 $langsShown｜釋義 $($opt.gloss)｜右 Shift 換語言 $($opt.cycle)｜切換提示 $($opt.notify)｜每頁 $($opt.pagesize) 個｜編碼列 $($opt.preedit)"
 
     # ── [6] 套用檔案＋部署 ────────────────────────────────────────────
     # 交給 repo 裡的 rime-update.ps1：它會把 rime\ 攤平複製到使用者資料夾，並自己判斷要不要
@@ -1085,7 +1127,7 @@ function Install-NaPlus {
 }
 
 try {
-    Install-NaPlus -Theme $Theme -Dark $Dark -Layout $Layout -Size $Size -Font $Font -Paging $Paging -Emoji $Emoji -Langs $Langs -Gloss $Gloss `
+    Install-NaPlus -Theme $Theme -Dark $Dark -Layout $Layout -Size $Size -Font $Font -Paging $Paging -Notify $Notify -Cycle $Cycle -PageSize $PageSize -Preedit $Preedit -Emoji $Emoji -Langs $Langs -Gloss $Gloss `
         -Yes ([bool]$Yes) -NoDeploy ([bool]$NoDeploy) -Repo $Repo -Branch $Branch -RimeDir $RimeDir
 } catch {
     Write-Host ''

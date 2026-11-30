@@ -9,3 +9,8 @@ emoji: 1
 
 # ── 候選釋義預設語言（0 中文／1 英文／2 日文）──
 gloss: 0
+
+# ── 注音每頁顯示幾個候選（4／5／6）──
+# 最多 6：選字是 ⇧1～⇧6，標籤也只有六個（bopomo_onionplus.custom.yaml 的 p_select_keys／alternative_select_labels）。
+# 只管注音主方案；日文、韓文、英文等獨立方案用各自的設定。
+page_size: 6
