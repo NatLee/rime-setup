@@ -17,8 +17,8 @@
 #   每次套用要多等十秒。分開之後，改長相只會重編候選窗的設定。
 
 # ── 主題（候選窗配色）──
-# NatMatcha 抹茶｜NatLight 明亮｜NatFluent 低調｜NatSakura 櫻花｜NatOcean 海洋｜NatLatte 拿鐵
-# NatDark 深色｜NatMidnight 午夜｜NatLee 經典。長相見 README 的預覽圖。
+# NatMatcha 抹茶｜NatLight 明亮｜NatFluent 低調｜NatSakura 櫻花｜NatOcean 海洋｜NatLatte 拿鐵｜NatLavender 薰衣草｜NatMikan 蜜柑
+# NatDark 深色｜NatMidnight 午夜｜NatForest 森林（深色）｜NatPlum 梅子（深色）｜NatLee 經典。長相見 README 的預覽圖。
 # 配色定義在 na_weasel.yaml（Windows）／squirrel.custom.yaml（macOS）
 theme: NatMatcha
 theme_dark: NatDark # 系統深色模式時用的主題（預設跟隨系統換成深色）。不想跟隨：在個人檔寫 theme_dark: ~

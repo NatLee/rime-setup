@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="308" height="284" viewBox="0 0 308 284" role="img" aria-label="Nat Plum 主題預覽">
+  <title>Nat Plum</title>
+  <defs><filter id="s" x="-25%" y="-20%" width="150%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#000" flood-opacity="0.38"/></filter></defs>
+  <g transform="translate(20,16)" font-family="'Microsoft JhengHei','PingFang TC','Noto Sans CJK TC','Noto Sans TC',sans-serif">
+    <rect width="268" height="240" rx="10" fill="#201626" stroke="#402B4D" stroke-width="1" filter="url(#s)"/>
+    <text x="16" y="25" font-size="15" fill="#DCC9E8">ㄋㄧˇ</text>
+    <rect x="58" y="8" width="54" height="23" rx="5" fill="#36233F"/>
+    <text x="64" y="25" font-size="15" fill="#D9A0FF">ㄏㄠˇ</text>
+    <text x="222" y="25" font-size="15" font-weight="600" fill="#DCC9E8" opacity="0.55">&lt;</text>
+    <text x="242" y="25" font-size="15" font-weight="600" fill="#D9A0FF">&gt;</text>
+    <rect x="8" y="38" width="252" height="31" rx="6" fill="#9B45C9"/>
+    <rect x="9" y="46" width="4" height="15" rx="2" fill="#FFFFFF"/>
+    <text x="22" y="59" font-size="13" font-weight="600" fill="#EFD4FF">⇧1</text>
+    <text x="54" y="59" font-size="17" font-weight="700" fill="#FFFFFF">你好</text>
+    <text x="22" y="92" font-size="13" font-weight="600" fill="#A286B0">⇧2</text>
+    <text x="54" y="92" font-size="17" font-weight="700" fill="#F1E3F7">妳好</text>
+    <text x="22" y="125" font-size="13" font-weight="600" fill="#A286B0">⇧3</text>
+    <text x="54" y="125" font-size="17" font-weight="700" fill="#F1E3F7">你</text>
+    <text x="22" y="158" font-size="13" font-weight="600" fill="#A286B0">⇧4</text>
+    <text x="54" y="158" font-size="17" font-weight="700" fill="#F1E3F7">擬好</text>
+    <text x="22" y="191" font-size="13" font-weight="600" fill="#A286B0">⇧5</text>
+    <text x="54" y="191" font-size="17" font-weight="700" fill="#F1E3F7">さくら</text>
+    <text x="136" y="191" font-size="13" fill="#BC95CC">櫻花；櫻樹</text>
+    <text x="22" y="224" font-size="13" font-weight="600" fill="#A286B0">⇧6</text>
+    <text x="54" y="224" font-size="17" font-weight="700" fill="#F1E3F7">hello</text>
+    <text x="136" y="224" font-size="13" fill="#BC95CC">int. 喂；哈囉</text>
+  </g>
+</svg>

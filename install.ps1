@@ -30,7 +30,7 @@
 #     pwsh 7 則可以直接 pwsh -File install.ps1。
 
 param(
-    [string]$Theme,      # matcha | light | fluent | sakura | ocean | latte | dark | midnight | classic
+    [string]$Theme,      # matcha | light | fluent | sakura | ocean | latte | lavender | mikan | dark | midnight | forest | plum | classic
     [string]$Dark,       # auto（系統深色模式時自動換成 Nat Dark）| off
     [string]$Layout,     # vertical | horizontal
     [string]$Size,       # small | medium | large（候選字級）
@@ -141,14 +141,19 @@ function Install-NaPlus {
         @('sakura',   'Nat Sakura   櫻花粉'),
         @('ocean',    'Nat Ocean    海洋藍'),
         @('latte',    'Nat Latte    拿鐵棕'),
+        @('lavender', 'Nat Lavender 薰衣草紫'),
+        @('mikan',    'Nat Mikan    蜜柑橘'),
         @('dark',     'Nat Dark     深色'),
         @('midnight', 'Nat Midnight 午夜藍（深色）'),
+        @('forest',   'Nat Forest   森林綠（深色）'),
+        @('plum',     'Nat Plum     梅子紫（深色）'),
         @('classic',  'Nat Classic  經典黃綠')
     )
     # 值 → color_scheme。各主題的長相見 README 的預覽圖（docs/themes/）。
     $themeMap = @{ matcha = 'NatMatcha'; light = 'NatLight'; fluent = 'NatFluent'; sakura = 'NatSakura'; ocean = 'NatOcean'; latte = 'NatLatte'
-                   dark = 'NatDark'; midnight = 'NatMidnight'; classic = 'NatLee' }
-    $darkThemes = 'dark', 'midnight'   # 本身就是深色的主題：系統深色模式時不必再換
+                   lavender = 'NatLavender'; mikan = 'NatMikan'
+                   dark = 'NatDark'; midnight = 'NatMidnight'; forest = 'NatForest'; plum = 'NatPlum'; classic = 'NatLee' }
+    $darkThemes = 'dark', 'midnight', 'forest', 'plum'   # 本身就是深色的主題：系統深色模式時不必再換
     $darkItems = @(
         @('auto', '跟隨系統：系統切到深色模式時，候選窗自動換成 Nat Dark（預設）'),
         @('off',  '不跟隨：永遠用上面選的主題')
@@ -914,7 +919,7 @@ function Install-NaPlus {
         }
     }
     # 檢查（參數／環境變數／手改的檔頭都可能給出不認得的值）
-    if (-not $themeMap.ContainsKey($opt.theme)) { Die "不認得的主題：$($opt.theme)（可用：matcha light fluent sakura ocean latte dark midnight classic）" }
+    if (-not $themeMap.ContainsKey($opt.theme)) { Die "不認得的主題：$($opt.theme)（可用：matcha light fluent sakura ocean latte lavender mikan dark midnight forest plum classic）" }
     if ('auto', 'off' -notcontains $opt.dark) { Die "不認得的深色模式設定：$($opt.dark)（可用：auto off）" }
     if (-not $sizeMap.ContainsKey($opt.size)) { Die "不認得的字級：$($opt.size)（可用：small medium large）" }
     if ('vertical', 'horizontal' -notcontains $opt.layout) { Die "不認得的排列：$($opt.layout)（可用：vertical horizontal）" }
