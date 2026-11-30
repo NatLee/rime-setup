@@ -6,7 +6,7 @@
 repo（設定的來源；一般使用者在 ~/.na-plus）
 │
 ├─ install.ps1 / install.sh   一行安裝的入口
-├─ CLAUDE.md                  AI 助手操作指南（每次載入）
+├─ AGENTS.md                  AI 助手操作指南（每次載入；CLAUDE.md 只匯入它）
 │
 ├─ rime/                      ★ 會被裝進 RIME 使用者資料夾的全部內容，按功能分類
 │  ├─ core/                   na_default.yaml、rime.lua、na_style／na_input／na_menu.yaml、cheatsheet.html

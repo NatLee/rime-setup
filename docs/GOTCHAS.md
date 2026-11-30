@@ -845,6 +845,15 @@ repo 的 `rime/` 按功能分類，RIME 卻只認使用者資料夾根目錄的�
 安裝腳本看到「有東西但沒有 `na_manifest.txt`」就整個備份搬走，再還原詞頻與個人檔。
 → 舊機器的遷移方式就是**重跑安裝指令**。
 
+### `'/git` 說 git pull 失敗 → 套用的那份 clone 停在沒追蹤遠端的分支
+`'/git` 開的是使用者資料夾裡的 `na-update.cmd`／`na-update.command`，它指向**最後一次套用的那份 clone**
+（見「設定一直被重置」）。維護者在開發用的 clone 套用過之後，`'/git` 拉的就是那份，而且是**它目前的分支**。
+分支是本機開的、沒設 upstream 時，`git pull --ff-only` 會回「There is no tracking information for the current branch」，
+腳本就印「git pull 失敗，沒有動到輸入法」—— 看起來像「跟 main 不同」，其實只是不知道要從哪裡拉。
+→ 開分支後第一次 push 用 `git push -u`；已經推了就補 `git branch --set-upstream-to=origin/<分支>`。
+→ 分支合併、刪掉之後記得 `git checkout main`，否則那份 clone 會追蹤一個已經不存在的遠端分支，`'/git` 一樣失敗。
+→ 別台機器要拉得到，改動必須進 `main`（流程見 AGENTS.md「改動怎麼送到其他機器」）。
+
 ### 個人短語檔不進版控
 `bopomo_onionplus_phrase.txt` 裡是信箱之類的個人資料，只存在使用者資料夾；
 repo 裡只有範本 `bopomo_onionplus_phrase.sample.txt`，套用腳本在檔案不存在時複製一份。
