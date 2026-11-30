@@ -266,7 +266,7 @@ docs/                       架構、鍵位總表、踩過的坑
 
 ## 想自己改
 
-- 要改什麼該動哪個檔：[CLAUDE.md](CLAUDE.md) 的對照表
+- 要改什麼該動哪個檔：[AGENTS.md](AGENTS.md) 的對照表
 - 架構：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)｜鍵位與代碼總表：[docs/KEYMAP.md](docs/KEYMAP.md)｜踩過的坑：[docs/GOTCHAS.md](docs/GOTCHAS.md)
 - 改完先在沙盒跑回歸測試（Windows、需要 PowerShell 7）：`pwsh tools\rime-test.ps1 -Sync -Mode basic`
 - 套用到自己這台：`pwsh scripts\rime-update.ps1 -SkipPull`（Windows）／`bash scripts/rime-update.command --skip-pull`（macOS）
