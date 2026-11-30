@@ -46,7 +46,7 @@ macOS 裝完還有兩個系統設定要手動改（腳本改不到）：
 
 | 選項 | 可選的值 | 預設 |
 |---|---|---|
-| 主題 `theme` | `matcha`／`light`／`fluent`／`sakura`／`ocean`／`latte`／`dark`／`midnight`／`classic`，長相見下方[主題](#主題) | `matcha` |
+| 主題 `theme` | `matcha`／`light`／`fluent`／`sakura`／`ocean`／`latte`／`lavender`／`mikan`／`dark`／`midnight`／`forest`／`plum`／`classic`，長相見下方[主題](#主題) | `matcha` |
 | 系統深色模式 `dark` | `auto` 系統切到深色模式時自動換成深色主題／`off` 永遠用上面選的主題 | `auto` |
 | 候選排列 `layout` | `vertical` 直排／`horizontal` 橫排 | `vertical` |
 | 候選字級 `size` | `small`／`medium`／`large` | `medium` |
@@ -82,6 +82,14 @@ macOS 裝完還有兩個系統設定要手動改（腳本改不到）：
 <td align="center"><img src="docs/themes/NatDark.svg" width="250" alt="Nat Dark"><br><code>dark</code> 深色</td>
 <td align="center"><img src="docs/themes/NatMidnight.svg" width="250" alt="Nat Midnight"><br><code>midnight</code> 午夜</td>
 <td align="center"><img src="docs/themes/NatFluent.svg" width="250" alt="Nat Fluent"><br><code>fluent</code> 低調</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/themes/NatLavender.svg" width="250" alt="Nat Lavender"><br><code>lavender</code> 薰衣草</td>
+<td align="center"><img src="docs/themes/NatMikan.svg" width="250" alt="Nat Mikan"><br><code>mikan</code> 蜜柑</td>
+<td align="center"><img src="docs/themes/NatForest.svg" width="250" alt="Nat Forest"><br><code>forest</code> 森林（深色）</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/themes/NatPlum.svg" width="250" alt="Nat Plum"><br><code>plum</code> 梅子（深色）</td>
 </tr>
 </table>
 
@@ -184,7 +192,7 @@ RIME 只認使用者資料夾**根目錄**的方案與設定檔，而這個 repo
 
    ```yaml
    patch:
-     theme: NatLight        # NatMatcha／NatLight／NatFluent／NatSakura／NatOcean／NatLatte／NatDark／NatMidnight／NatLee
+     theme: NatLight        # NatMatcha／NatLight／NatFluent／NatSakura／NatOcean／NatLatte／NatLavender／NatMikan／NatDark／NatMidnight／NatForest／NatPlum／NatLee
      theme_dark: NatDark    # 系統深色模式時用的主題
      font_point: 20         # 候選字級（macOS 是 mac_font_point）
      emoji: 0               # 1 開／0 關
