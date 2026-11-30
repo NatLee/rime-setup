@@ -123,6 +123,7 @@ patch:
   # ⚠ 標籤數量必須 ≥ menu/page_size（6），否則 librime 根本不填 select_labels，
   #   兩邊前端都會退回顯示選字鍵／流水號。
   "menu/alternative_select_labels": [ "⇧1", "⇧2", "⇧3", "⇧4", "⇧5", "⇧6" ]
+  "menu/page_size": { __include: "na_input:/page_size" } # 安裝選項「每頁候選數」（4～6，預設 6），見 na_input.yaml
   # ── 開發者小工具（'/ts 時間戳、'/uuid、'/pw 密碼、'/rgb 色碼、'/cs 命名風格）──
   # devkit_translator 掛在 mf_translator 之後，共用「'/」段落
   "engine/translators":

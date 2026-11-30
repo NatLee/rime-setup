@@ -46,6 +46,12 @@ mac_preedit_font_point: 17 # macOS：編碼列（候選窗最上面那行）。�
 horizontal: false # Windows：true 橫排／false 直排
 candidate_list_layout: stacked # macOS：linear 橫排／stacked 直排
 
+# ── 編碼列位置 ──
+# false：打到一半的注音顯示在候選窗最上面那一行（預設）。
+# true ：直接顯示在正在打字的位置（行內），候選窗只剩候選。這時兩個平台的翻頁提示都不會顯示
+#        （小狼毫的 < > 畫在編碼列上；Mac 的 lua 怕提示跑進文件裡，行內時不畫），Mac 的游標「|」也是。
+inline_preedit: false # 兩個平台同一個鍵（na_weasel.yaml／squirrel.custom.yaml 的 style/inline_preedit）
+
 # ── 翻頁提示 ──
 # 候選不只一頁時，看得出前後還有沒有候選。兩個平台長得不一樣，開關是同一個（'/setup 的「翻頁提示」）：
 #   Windows：小狼毫內建、可以點的 < >（編碼列右側）。關掉＝把配色裡的兩個翻頁顏色蓋成透明，見 na_weasel.yaml。
@@ -54,3 +60,11 @@ candidate_list_layout: stacked # macOS：linear 橫排／stacked 直排
 # 兩個鍵要一起改（安裝腳本會一起寫）：
 paging_hint: true # macOS：true 顯示／false 不顯示（經 squirrel.custom.yaml 的 na_paging_hint 給 lua 讀）
 weasel_paging: {} # Windows：空的＝顯示；不顯示時寫成 { prevpage_color: "0x00000000", nextpage_color: "0x00000000" }
+
+# ── 切換提示 ──
+# 切換語言（方案）或中英時，在游標旁跳出來、過一秒多自己消失的那個提示（方案名稱、中／英圖示）。
+# 開關是同一個（'/setup 的「切換提示」），兩個平台的鍵不一樣，要一起改（安裝腳本會一起寫）。
+# ⚠ Windows 預設關：小狼毫 0.17.4 在提示還沒消失時，只要 App 裡的游標一動（例如按右 Shift 換語言後
+#   馬上按 ← →），就可能整個當掉，所有程式的輸入法一起沒反應。原委與查法見 docs/GOTCHAS.md「切換提示」。
+weasel_notify: false # Windows：true 顯示／false 不顯示（na_weasel.yaml 的 show_notifications）
+mac_notify: appropriate # macOS：appropriate 顯示／never 不顯示（squirrel.custom.yaml 的 show_notifications_when）

@@ -4,6 +4,11 @@
 # ⚠ 讀這個檔的是 default.custom.yaml，而每個輸入方案都會讀 default —— 所以這個檔一變，
 #   所有方案都要重編（約十秒）。它因此獨立一個檔：只有真的改了語言清單才付這個代價。
 
+# ── 單按右 Shift 換下一個語言（'/setup 的「右 Shift 換語言」）──
+# 兩個鍵要一起改（安裝腳本會一起寫）。放在這個檔是因為讀它的同樣是 default.custom.yaml。
+cycle: true # true 開／false 關（lua/processor_schema_cycle.lua 從部署後的 build/default.yaml 讀）
+shift_r: noop # 右 Shift 在「中英切換」裡的角色：開的時候 noop（留給換語言）；關的時候 commit_code（跟左 Shift 一樣切中英）
+
 # 順序＝選單編號。第一個必須是 bopomo_onionplus（主方案）
 schema_list:
   - { schema: bopomo_onionplus } # 注音Na+

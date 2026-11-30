@@ -19,6 +19,10 @@
 #   --gloss   zh | en | ja
 #   --font    huninn（粉圓體，沒裝會自動下載）| system（系統內建的蘋方）
 #   --paging  on | off（翻頁提示：候選不只一頁時，編碼列後面顯示「‹ 2 ›」）
+#   --cycle   on | off（單按右 Shift 換下一個語言；off＝右 Shift 跟左 Shift 一樣切中英）
+#   --notify  on | off（切換提示：切換語言／中英時跳出來的那個提示）
+#   --pagesize 4 | 5 | 6（注音每頁顯示幾個候選）
+#   --preedit window（編碼列在候選窗裡）| inline（注音直接顯示在正在打字的位置）
 #   --yes     不詢問：沿用上次的選擇（第一次則用預設值）
 #   --local   用這支腳本所在的那份 repo，不連網（不 clone、不 pull）
 #   --no-deploy  只複製檔案與寫設定，不重新部署（測試用）
@@ -52,11 +56,12 @@ main() {
     local YES="${NA_YES:-}" NO_DEPLOY="${NA_NO_DEPLOY:-}"
     local G_THEME="${NA_THEME:-}" G_LAYOUT="${NA_LAYOUT:-}" G_EMOJI="${NA_EMOJI:-}"
     local G_LANGS="${NA_LANGS:-}" G_GLOSS="${NA_GLOSS:-}" G_DARK="${NA_DARK:-}" G_SIZE="${NA_SIZE:-}" G_FONT="${NA_FONT:-}" G_PAGING="${NA_PAGING:-}"
+    local G_CYCLE="${NA_CYCLE:-}" G_NOTIFY="${NA_NOTIFY:-}" G_PAGESIZE="${NA_PAGESIZE:-}" G_PREEDIT="${NA_PREEDIT:-}"
     local BACKUP=""
 
     while [ $# -gt 0 ]; do
         case "$1" in
-            --theme|--dark|--layout|--size|--font|--paging|--emoji|--langs|--gloss)
+            --theme|--dark|--layout|--size|--font|--paging|--cycle|--notify|--pagesize|--preedit|--emoji|--langs|--gloss)
                 [ $# -ge 2 ] || { echo "✗ $1 後面要接一個值" >&2; return 2; }
                 case "$1" in
                     --theme)  G_THEME="$2" ;;
@@ -64,6 +69,10 @@ main() {
                     --size)   G_SIZE="$2" ;;
                     --font)   G_FONT="$2" ;;
                     --paging) G_PAGING="$2" ;;
+                    --cycle)  G_CYCLE="$2" ;;
+                    --notify) G_NOTIFY="$2" ;;
+                    --pagesize) G_PAGESIZE="$2" ;;
+                    --preedit) G_PREEDIT="$2" ;;
                     --layout) G_LAYOUT="$2" ;;
                     --emoji)  G_EMOJI="$2" ;;
                     --langs)  G_LANGS="$2" ;;
@@ -304,7 +313,7 @@ main() {
     # 先讀它、再讓新檔蓋過去（舊檔之後由 rime-apply.sh 收掉）。
     local STYLE_FILE="${RIME_DIR}/na_style.custom.yaml" INPUT_FILE="${RIME_DIR}/na_input.custom.yaml" MENU_FILE="${RIME_DIR}/na_menu.custom.yaml"
     local FIRST_INSTALL=1; [ -f "${RIME_DIR}/na_manifest.txt" ] && FIRST_INSTALL=0
-    local P_DARK="" P_SIZE="" P_FONT="" P_PAGING=""
+    local P_DARK="" P_SIZE="" P_FONT="" P_PAGING="" P_CYCLE="" P_NOTIFY="" P_PAGESIZE="" P_PREEDIT=""
     local P_THEME="" P_LAYOUT="" P_EMOJI="" P_LANGS="" P_GLOSS="" line kv pf
     for pf in "${RIME_DIR}/na_options.custom.yaml" "${STYLE_FILE}" "${INPUT_FILE}" "${MENU_FILE}"; do
         [ -f "${pf}" ] || continue
@@ -316,6 +325,10 @@ main() {
                 size=*)   P_SIZE="${kv#size=}" ;;
                 font=*)   P_FONT="${kv#font=}" ;;
                 paging=*) P_PAGING="${kv#paging=}" ;;
+                cycle=*)  P_CYCLE="${kv#cycle=}" ;;
+                notify=*) P_NOTIFY="${kv#notify=}" ;;
+                pagesize=*) P_PAGESIZE="${kv#pagesize=}" ;;
+                preedit=*) P_PREEDIT="${kv#preedit=}" ;;
                 layout=*) P_LAYOUT="${kv#layout=}" ;;
                 emoji=*)  P_EMOJI="${kv#emoji=}" ;;
                 langs=*)  P_LANGS="${kv#langs=}" ;;
@@ -330,6 +343,13 @@ main() {
     SIZE="$(lower "${G_SIZE:-${P_SIZE:-medium}}")"
     local FONT; FONT="$(lower "${G_FONT:-${P_FONT:-huninn}}")"
     local PAGING; PAGING="$(lower "${G_PAGING:-${P_PAGING:-on}}")"
+    # 切換提示在 Mac 預設開（Windows 預設關：小狼毫 0.17.4 在提示還在時會當掉，鼠鬚管沒有這個問題）
+    local CYCLE NOTIFY
+    CYCLE="$(lower "${G_CYCLE:-${P_CYCLE:-on}}")"
+    NOTIFY="$(lower "${G_NOTIFY:-${P_NOTIFY:-on}}")"
+    local PAGESIZE PREEDIT
+    PAGESIZE="${G_PAGESIZE:-${P_PAGESIZE:-6}}"
+    PREEDIT="$(lower "${G_PREEDIT:-${P_PREEDIT:-window}}")"
     # 舊值相容：以前「跟隨系統」是主題的一個選項（auto），現在拆成獨立的 dark 選項
     if [ "${THEME}" = "auto" ]; then THEME=light; [ -z "${G_DARK}" ] && DARK=auto; fi
     LAYOUT="$(lower "${G_LAYOUT:-${P_LAYOUT:-vertical}}")"
@@ -400,29 +420,44 @@ langs|extra|其他|注音文、全形、英文大寫、英文附釋義、符號
 gloss|zh|中文|
 gloss|en|英文|
 gloss|ja|日文|
+cycle|on|開|單按右 Shift 換下一個語言
+cycle|off|關|右 Shift 跟左 Shift 一樣，切換中英
+notify|on|開|切換語言或中英時跳出提示（方案名稱、中／英）
+notify|off|關|切換時不跳提示
+pagesize|6|6 個|
+pagesize|5|5 個|
+pagesize|4|4 個|
+preedit|window|候選窗|打到一半的注音顯示在候選窗最上面那一行
+preedit|inline|行內|注音直接顯示在正在打字的位置，候選窗只剩候選（游標與翻頁提示不會顯示）
 ITEMS
-        # 「輸入編號」版本（下面那個 1-9 的清單）的順序。選項畫面上按數字鍵也照這個編號跳，
+        # 「輸入編號」版本（下面那個編號清單）的順序，新的項目加在最後面。選項畫面上按數字鍵也照這個編號跳，
         # 兩種畫面的同一個數字才會是同一項（畫面上的列是照組別重排過的，順序不一樣）。
-        local NUM_KEY=(theme dark layout size emoji langs gloss font paging)
+        local NUM_KEY=(theme dark layout size emoji langs gloss font paging cycle notify pagesize preedit)
         # 畫面上的列（外觀在前、輸入在後）
-        local R_KEY=(theme dark layout size font paging emoji langs gloss)
-        local R_GROUP=(外觀 外觀 外觀 外觀 外觀 外觀 輸入 輸入 輸入)
-        local R_TITLE=(主題 系統深色模式 候選排列 候選字級 候選字型 翻頁提示 '候選附 emoji' 選單裡的語言 釋義語言)
+        local R_KEY=(theme dark layout size font paging preedit emoji langs gloss cycle notify pagesize)
+        local R_GROUP=(外觀 外觀 外觀 外觀 外觀 外觀 外觀 輸入 輸入 輸入 輸入 輸入 輸入)
+        local R_TITLE=(主題 系統深色模式 候選排列 候選字級 候選字型 翻頁提示 編碼列位置 '候選附 emoji' 選單裡的語言 釋義語言 '右 Shift 換語言' 切換提示 每頁候選數)
         local R_HINT=('候選窗的配色。用 ←→ 換，右邊就是它實際的顏色。'
                       '系統切到深色模式時，候選窗要不要跟著換成深色。'
                       '候選字直的排，還是橫的排成一列。'
                       '候選字的大小，標籤與註釋會跟著調整。'
                       '候選字用哪一套字型。'
                       '候選不只一頁時，編碼列後面要不要顯示「‹ 2 ›」，看得出在第幾頁、前後還有沒有。'
+                      '打到一半的注音顯示在哪裡：候選窗最上面那一行，或直接顯示在正在打字的位置。'
                       '打字時候選裡要不要附上對應的 emoji。這是預設狀態，之後仍可在方案選單臨時切換。'
                       '方案選單與右 Shift 循環裡要放哪些語言（注音一定有）。←→ 移動，空白鍵勾選。'
-                      '日文、英文候選旁邊的釋義，用哪種語言顯示。')
+                      '日文、英文候選旁邊的釋義，用哪種語言顯示。'
+                      '單按右 Shift 要不要換到下一個語言（注音 → 日文 → 韓文 → 英文 → 回到注音）。'
+                      '切換語言或中英時，要不要跳出提示（方案名稱、中／英）。'
+                      '注音方案每一頁顯示幾個候選（用 ⇧1～⇧6 選字，所以最多 6 個）。日文、韓文、英文等獨立方案不受影響。')
 
         # 讀寫選項值（結果放 V）
         optv() { case "$1" in theme) V="${THEME}" ;; dark) V="${DARK}" ;; layout) V="${LAYOUT}" ;; size) V="${SIZE}" ;;
-                 font) V="${FONT}" ;; paging) V="${PAGING}" ;; emoji) V="${EMOJI}" ;; langs) V="${LANGS}" ;; gloss) V="${GLOSS}" ;; esac; }
+                 font) V="${FONT}" ;; paging) V="${PAGING}" ;; emoji) V="${EMOJI}" ;; langs) V="${LANGS}" ;; gloss) V="${GLOSS}" ;;
+                 cycle) V="${CYCLE}" ;; notify) V="${NOTIFY}" ;; pagesize) V="${PAGESIZE}" ;; preedit) V="${PREEDIT}" ;; esac; }
         setv() { case "$1" in theme) THEME="$2" ;; dark) DARK="$2" ;; layout) LAYOUT="$2" ;; size) SIZE="$2" ;;
-                 font) FONT="$2" ;; paging) PAGING="$2" ;; emoji) EMOJI="$2" ;; langs) LANGS="$2" ;; gloss) GLOSS="$2" ;; esac; }
+                 font) FONT="$2" ;; paging) PAGING="$2" ;; emoji) EMOJI="$2" ;; langs) LANGS="$2" ;; gloss) GLOSS="$2" ;;
+                 cycle) CYCLE="$2" ;; notify) NOTIFY="$2" ;; pagesize) PAGESIZE="$2" ;; preedit) PREEDIT="$2" ;; esac; }
         snapv() { eval "V=\"\${SNAP_$1}\""; }
         # 某一項的選項範圍（IS＝第一個在 IT_* 的位置、IN＝個數）
         item_range() {
@@ -505,6 +540,10 @@ ITEMS
             local k
             for k in ${R_KEY[@]}; do optv "${k}"; eval "local SNAP_${k}=\"\${V}\""; done
             local NROWS=${#R_KEY[@]} focus=0 chip=0 F=""
+            # 版面的列號跟著項目數走（標題第 1 列、項目從第 3 列開始；兩組，組與組之間空一行＋一行組名）：
+            # 最後一項下面空一行是說明（兩行），緊接著「改了什麼」，再空一行是按鍵提示。
+            # 排得這麼緊是為了 13 個項目剛好 24 列 ——「終端機」預設就這麼高，多一列就退回輸入編號的版本。
+            local Y_HELP=$(( 2 + NROWS + 2 + 2 )); local Y_DIFF=$(( Y_HELP + 2 )); local Y_KEYS=$(( Y_DIFF + 2 )); local Y_END=$(( Y_KEYS + 1 ))
             local PAD='                                                                '   # 64 格空白，畫色塊用
 
             put()   { F="${F}$1"; }
@@ -518,11 +557,11 @@ ITEMS
                 if [ -z "${cols}" ]; then cols="$(stty size 2>/dev/null < /dev/tty)"; cols="${cols#* }"; fi
                 case "${cols}" in ''|*[!0-9]*) cols=120 ;; esac
                 F="${CSI}?25l"
-                r=1; while [ ${r} -le 23 ]; do at ${r} 1; put "${CSI}2K"; r=$(( r + 1 )); done
-                at 2 3; put "${K_BOLD}注音Na+ 設定${K_RESET}"
+                r=1; while [ ${r} -le ${Y_END} ]; do at ${r} 1; put "${CSI}2K"; r=$(( r + 1 )); done
+                at 1 3; put "${K_BOLD}注音Na+ 設定${K_RESET}"
 
                 # ── 左邊：選項 ──
-                local top=4 xl=5 xv=22
+                local top=2 xl=5 xv=22
                 y=$(( top - 1 )); i=0
                 while [ ${i} -lt ${NROWS} ]; do
                     key="${R_KEY[i]}"; on=0; [ ${i} = ${focus} ] && on=1
@@ -566,8 +605,8 @@ ITEMS
                 if { [ "${key}" = theme ] || [ "${key}" = dark ]; } && dark_note_needed; then
                     more='系統現在是深色模式，所以實際看到的是 Nat Dark。想在深色模式也用這個主題：把「系統深色模式」換成不跟隨。'
                 fi
-                fit "${R_HINT[focus]}" $(( cols - 4 )); at 17 3; put "${FIT}"
-                fit "${more}" $(( cols - 4 )); at 18 3; put "${K_DIM}${FIT}${K_RESET}"
+                fit "${R_HINT[focus]}" $(( cols - 4 )); at ${Y_HELP} 3; put "${FIT}"
+                fit "${more}" $(( cols - 4 )); at $(( Y_HELP + 1 )) 3; put "${K_DIM}${FIT}${K_RESET}"
 
                 # ── 改了什麼 ──
                 local diff="" names="" n=0 old new
@@ -587,16 +626,16 @@ ITEMS
                     diff="已修改　${diff}"
                     cells "${diff}"; [ ${CELLS} -gt $(( cols - 4 )) ] && diff="已修改 ${n} 項　${names}"
                     fit "${diff}" $(( cols - 4 ))
-                    at 20 1; put "${K_ACC}●${K_RESET}"; at 20 3; put "${FIT}"
+                    at ${Y_DIFF} 1; put "${K_ACC}●${K_RESET}"; at ${Y_DIFF} 3; put "${FIT}"
                 else
-                    at 20 3; put "${K_DIM}還沒有修改。直接按 Enter 就是什麼都不改。${K_RESET}"
+                    at ${Y_DIFF} 3; put "${K_DIM}還沒有修改。直接按 Enter 就是什麼都不改。${K_RESET}"
                 fi
 
                 # ── 按鍵提示（每一段各自定位）──
                 local x=3 hk hd
                 for hk in '↑↓|選項目' '←→|換一個' '空白|勾選' 'Backspace|還原這一項' 'Enter|套用' 'Esc|取消'; do
                     hd="${hk#*|}"; hk="${hk%%|*}"
-                    at 22 ${x}; put "${K_ACC}${hk}${K_RESET} ${K_DIM}${hd}${K_RESET}"
+                    at ${Y_KEYS} ${x}; put "${K_ACC}${hk}${K_RESET} ${K_DIM}${hd}${K_RESET}"
                     cells "${hk}${hd}"; x=$(( x + CELLS + 4 ))
                     case "${hk}" in "↑↓"|"←→") x=$(( x - 2 )) ;; esac   # 箭頭是窄字元，估算時多算了兩格
                 done
@@ -629,9 +668,12 @@ ITEMS
                     r=0; while [ ${r} -lt ${tall} ]; do block $(( top + r )) ${px} "${frame}" ${pw}; r=$(( r + 1 )); done
                     r=1; while [ ${r} -lt $(( tall - 1 )) ]; do block $(( top + r )) ${ix} "${back}" ${iw}; r=$(( r + 1 )); done
                     # 編碼列：已確定的部分＋高亮段＋翻頁提示（第一頁：「1 ›」）
-                    ink $(( top + 1 )) $(( ix + 2 )) "${back}" "${text}" '' 'ㄋㄧ'
-                    ink $(( top + 1 )) $(( ix + 7 )) "${hb}" "${ht}" '' ' ㄏㄠ '
-                    [ "${PAGING}" = on ] && ink $(( top + 1 )) $(( ix + 15 )) "${back}" "${text}" '' '1 ›'
+                    # 編碼列位置選「行內」時候選窗裡沒有這一行（翻頁提示也跟著沒有），那一列留白
+                    if [ "${PREEDIT}" != inline ]; then
+                        ink $(( top + 1 )) $(( ix + 2 )) "${back}" "${text}" '' 'ㄋㄧ'
+                        ink $(( top + 1 )) $(( ix + 7 )) "${hb}" "${ht}" '' ' ㄏㄠ '
+                    fi
+                    [ "${PAGING}" = on ] && [ "${PREEDIT}" != inline ] && ink $(( top + 1 )) $(( ix + 15 )) "${back}" "${text}" '' '1 ›'
                     local cw=(你好 妳好 さくら hello) cc=('' '' 櫻花 哈囉) cx
                     if [ "${LAYOUT}" = horizontal ]; then
                         cx=$(( ix + 1 )); r=0
@@ -666,7 +708,7 @@ ITEMS
                     fi
                     fit "${caption}" ${pw}; at $(( top + tall )) ${px}; put "${K_DIM}${FIT}${K_RESET}"
                 fi
-                at 23 1
+                at ${Y_END} 1
             }
 
             # 讀一個鍵（KEY）。方向鍵是 ESC [ A 這種序列；bash 3.2 的 read -t 只吃整數秒
@@ -773,7 +815,7 @@ ITEMS
         if [ -n "${TUI_KEYS}" ]; then use_screen=1
         elif [ -z "${NA_PLAIN:-}" ] && [ "${TTY}" = /dev/tty ] && [ -t 1 ] && [ "${TERM:-dumb}" != dumb ]; then
             tsize="$(stty size 2>/dev/null < /dev/tty)"
-            case "${tsize}" in *' '*) [ "${tsize% *}" -ge 24 ] 2>/dev/null && [ "${tsize#* }" -ge 72 ] 2>/dev/null && use_screen=1 ;; esac
+            case "${tsize}" in *' '*) [ "${tsize% *}" -ge $(( ${#R_KEY[@]} + 11 )) ] 2>/dev/null && [ "${tsize#* }" -ge 72 ] 2>/dev/null && use_screen=1 ;; esac
         fi
         if [ ${use_screen} = 1 ]; then tui_run && SCREEN_DONE=1; fi
     fi
@@ -807,12 +849,16 @@ ITEMS
             printf '  7) 釋義語言　　　%s\n' "$( case "${GLOSS}" in (en) echo '英文' ;; (ja) echo '日文' ;; (*) echo '中文' ;; esac )"
             printf '  8) 候選字型　　　%s\n' "$( [ "${FONT}" = "system" ] && echo '系統字型（蘋方）' || echo '粉圓體' )"
             printf '  9) 翻頁提示　　　%s\n' "$( [ "${PAGING}" = "off" ] && echo '關' || echo '開（編碼列後面顯示「‹ 2 ›」）' )"
+            printf ' 10) 右 Shift 換語言 %s\n' "$( [ "${CYCLE}" = "off" ] && echo '關（右 Shift 跟左 Shift 一樣切換中英）' || echo '開' )"
+            printf ' 11) 切換提示　　　%s\n' "$( [ "${NOTIFY}" = "off" ] && echo '關' || echo '開（切換語言或中英時跳出提示）' )"
+            printf ' 12) 每頁候選數　　%s 個（注音）\n' "${PAGESIZE}"
+            printf ' 13) 編碼列位置　　%s\n' "$( [ "${PREEDIT}" = "inline" ] && echo '行內（注音顯示在正在打字的位置）' || echo '候選窗（最上面那一行）' )"
             # 最常見的「換了主題怎麼沒變」：系統在深色模式＋跟隨系統，看到的一直是 Nat Dark
             if dark_note_needed; then
                 printf '\033[90m%s\033[0m\n' '  ※ 系統現在是深色模式，所以候選窗顯示的是 Nat Dark；第 1 項的主題要等系統切回淺色才看得到。'
                 printf '\033[90m%s\033[0m\n' '    想在深色模式也用第 1 項的主題：把第 2 項改成「不跟隨」。'
             fi
-            ask '  輸入編號 1-9 修改那一項；直接按 Enter 套用：'
+            ask '  輸入編號 1-13 修改那一項；直接按 Enter 套用：'
             pick="${REPLY}"
             [ -z "${pick}" ] && break
             case "${pick}" in
@@ -867,6 +913,17 @@ ITEMS
             9)  choose_one '翻頁提示（候選不只一頁時，編碼列後面顯示「‹ 2 ›」：第幾頁，前後還有候選的那邊加箭頭）' "${PAGING}" \
                     on '開（預設）' off '關'
                 PAGING="${CHOICE}" ;;
+            10) choose_one '單按右 Shift 換下一個語言' "${CYCLE}" \
+                    on '開：單按右 Shift 換下一個語言（預設）' off '關：右 Shift 跟左 Shift 一樣，切換中英'
+                CYCLE="${CHOICE}" ;;
+            11) choose_one '切換提示（切換語言或中英時跳出來的那個提示）' "${NOTIFY}" \
+                    on '開（預設）' off '關'
+                NOTIFY="${CHOICE}" ;;
+            12) choose_one '注音每頁顯示幾個候選' "${PAGESIZE}" 6 '6 個（預設）' 5 '5 個' 4 '4 個'
+                PAGESIZE="${CHOICE}" ;;
+            13) choose_one '編碼列位置（打到一半的注音顯示在哪裡）' "${PREEDIT}" \
+                    window '候選窗：顯示在候選窗最上面那一行（預設）' inline '行內：直接顯示在正在打字的位置（游標與翻頁提示不會顯示）'
+                PREEDIT="${CHOICE}" ;;
             *)  say '  請輸入清單上的數字。' ;;
             esac
         done
@@ -913,6 +970,10 @@ ITEMS
     case "${LAYOUT}" in vertical|horizontal) ;; *) die "不認得的排列：${LAYOUT}（可用：vertical horizontal）"; return 1 ;; esac
     case "${EMOJI}" in on|off) ;; *) die "不認得的 emoji 設定：${EMOJI}（可用：on off）"; return 1 ;; esac
     case "${PAGING}" in on|off) ;; *) die "不認得的翻頁提示設定：${PAGING}（可用：on off）"; return 1 ;; esac
+    case "${CYCLE}" in on|off) ;; *) die "不認得的右 Shift 換語言設定：${CYCLE}（可用：on off）"; return 1 ;; esac
+    case "${NOTIFY}" in on|off) ;; *) die "不認得的切換提示設定：${NOTIFY}（可用：on off）"; return 1 ;; esac
+    case "${PAGESIZE}" in 4|5|6) ;; *) die "不認得的每頁候選數：${PAGESIZE}（可用：4 5 6）"; return 1 ;; esac
+    case "${PREEDIT}" in window|inline) ;; *) die "不認得的編碼列位置：${PREEDIT}（可用：window inline）"; return 1 ;; esac
     local gnum
     gnum="$(gloss_num "${GLOSS}")" || { die "不認得的釋義語言：${GLOSS}（可用：zh en ja）"; return 1; }
     # 語言：正規化成固定順序、去重
@@ -930,6 +991,10 @@ ITEMS
     [ "${LAYOUT}" = "horizontal" ] && { horizontal=true; mac=linear; }
     [ "${EMOJI}" = "off" ] && emoji_num=0
     # 翻頁提示關掉：Mac 的 lua 看 paging_hint；小狼毫的 < > 是把配色裡的兩個翻頁顏色蓋成透明（見 na_weasel.yaml）
+    # 切換提示：鼠鬚管看 show_notifications_when（appropriate／never），小狼毫看 show_notifications（true／false）
+    local mac_notify=appropriate weasel_notify=true inline_preedit=false
+    [ "${PREEDIT}" = "inline" ] && inline_preedit=true
+    [ "${NOTIFY}" = "off" ] && { mac_notify=never; weasel_notify=false; }
     [ "${PAGING}" = "off" ] && { paging_hint=false; weasel_paging="{ prevpage_color: \"0x00000000\", nextpage_color: \"0x00000000\" }"; }
 
     # 只重寫內容真的變了的檔：RIME 是看檔案時間決定要不要重編的，沒變卻重寫等於白白重編一輪。
@@ -945,7 +1010,7 @@ ITEMS
         printf '%s\n' "# na_style.custom.yaml — 個人選項：候選窗的長相（由 '/setup 產生，不進版控）"
         printf '%s\n' "# 想換：輸入法裡打 '/setup；或手動改下面的值後重新部署。各鍵說明見 na_style.yaml。"
         printf '%s\n' "${note}"
-        printf '# na-options: theme=%s dark=%s layout=%s size=%s font=%s paging=%s\n' "${THEME}" "${DARK}" "${LAYOUT}" "${SIZE}" "${FONT}" "${PAGING}"
+        printf '# na-options: theme=%s dark=%s layout=%s size=%s font=%s paging=%s notify=%s preedit=%s\n' "${THEME}" "${DARK}" "${LAYOUT}" "${SIZE}" "${FONT}" "${PAGING}" "${NOTIFY}" "${PREEDIT}"
         printf 'patch:\n'
         printf '  theme: %s\n' "${scheme}"
         printf '  theme_dark: %s\n' "${scheme_dark}"
@@ -954,22 +1019,32 @@ ITEMS
         printf '  horizontal: %s\n' "${horizontal}"
         printf '  candidate_list_layout: %s\n' "${mac}"
         printf '  paging_hint: %s\n  weasel_paging: %s\n' "${paging_hint}" "${weasel_paging}"
+        printf '  weasel_notify: %s\n  mac_notify: %s\n' "${weasel_notify}" "${mac_notify}"
+        printf '  inline_preedit: %s\n' "${inline_preedit}"
     } > "${OPT_TMP}" && write_option "${STYLE_FILE}" || { die "寫不進 ${STYLE_FILE}"; return 1; }
     {
         printf '%s\n' "# na_input.custom.yaml — 個人選項：輸入時的行為（由 '/setup 產生，不進版控）"
         printf '%s\n' "# 想換：輸入法裡打 '/setup；或手動改下面的值後重新部署。各鍵說明見 na_input.yaml。"
         printf '%s\n' "${note}"
-        printf '# na-options: emoji=%s gloss=%s\n' "${EMOJI}" "${GLOSS}"
+        printf '# na-options: emoji=%s gloss=%s pagesize=%s\n' "${EMOJI}" "${GLOSS}" "${PAGESIZE}"
         printf 'patch:\n'
         printf '  emoji: %s\n' "${emoji_num}"
         printf '  gloss: %s\n' "${gnum}"
+        printf '  page_size: %s\n' "${PAGESIZE}"
     } > "${OPT_TMP}" && write_option "${INPUT_FILE}" || { die "寫不進 ${INPUT_FILE}"; return 1; }
     {
         printf '%s\n' "# na_menu.custom.yaml — 個人選項：方案選單裡的語言（由 '/setup 產生，不進版控）"
         printf '%s\n' "# 想換：輸入法裡打 '/setup；或手動改下面的清單後重新部署。說明見 na_menu.yaml。"
         printf '%s\n' "${note}"
-        printf '# na-options: langs=%s\n' "${LANGS}"
-        printf 'patch:\n'
+        # 右 Shift 換語言：只有關掉時才寫。這個檔一變，所有方案都要重編（見 na_menu.yaml 檔頭），
+        # 預設值也寫的話，每個人更新後第一次進 '/setup 就白等一輪。
+        if [ "${CYCLE}" = "off" ]; then
+            printf '# na-options: langs=%s cycle=off\n' "${LANGS}"
+            printf 'patch:\n  cycle: false\n  shift_r: commit_code\n'
+        else
+            printf '# na-options: langs=%s\n' "${LANGS}"
+            printf 'patch:\n'
+        fi
         printf '  schema_list:\n'
         printf '    - { schema: bopomo_onionplus } # 注音Na+\n'
         for l in ja ko en extra; do
@@ -981,7 +1056,7 @@ ITEMS
         done
     } > "${OPT_TMP}" && write_option "${MENU_FILE}" || { die "寫不進 ${MENU_FILE}"; return 1; }
     if [ ${OPT_CHANGED} -gt 0 ]; then step '已寫入選項'; else step '選項沒有變動'; fi
-    say "    主題 ${THEME}｜深色模式 ${DARK}｜排列 ${LAYOUT}｜字級 ${SIZE}｜字型 ${FONT}｜翻頁提示 ${PAGING}｜emoji ${EMOJI}｜語言 ${LANGS}｜釋義 ${GLOSS}"
+    say "    主題 ${THEME}｜深色模式 ${DARK}｜排列 ${LAYOUT}｜字級 ${SIZE}｜字型 ${FONT}｜翻頁提示 ${PAGING}｜emoji ${EMOJI}｜語言 ${LANGS}｜釋義 ${GLOSS}｜右 Shift 換語言 ${CYCLE}｜切換提示 ${NOTIFY}｜每頁 ${PAGESIZE} 個｜編碼列 ${PREEDIT}"
 
     # ── [5] 套用檔案＋重新部署 ────────────────────────────────────────
     # 交給 repo 裡的 rime-update.command：把 rime/ 攤平複製到使用者資料夾，有變動才重新部署。
