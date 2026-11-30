@@ -4,6 +4,7 @@
   apc  ascii_punct_change  英文標點模式下，Shift+, Shift+. 直接出半形 , .
   s2rm space → return      掛接語言（英／日／韓…）的段落按空白／Enter 時的上屏修正
   ltk  lua_tran_kp         '/ 計算機裡，小鍵盤可以輸入數字與運算符
+另外（不在縮寫裡）：方向鍵一個鍵只有一個意思（← → 翻頁、↑ ↓ 選字、Shift+← → 移游標），見 arrow_keys。
 
 （'/ 指令的「選中即執行」不在這裡，在排在更前面的 processor_p_run_files.lua。
   舊版這裡還有一段 '/j<代碼> 的開檔邏輯，那個命名空間已經退役，連同程式一起移除。）
@@ -77,6 +78,82 @@ local function keypad_input(context, c_input, repr)
   return kNoop
 end
 
+-- ── 方向鍵：一個鍵只有一個意思 ──────────────────────────────────────────
+--   ← →        翻頁
+--   ↑ ↓        選候選（↓ 也是展開選單）
+--   Shift+← →  移游標，一次一個音節；最左停在第一個音節後面、最右停在最後，不繞圈
+--   Tab        選字時不做事
+-- 為什麼要在這裡做：element_bopomo.yaml（上游）的 key_binder 讓同一個鍵在兩種狀態下意思不同 ——
+-- 「選字中」（段落有 paging 標記）時 ← → 翻頁、↑ 往上選；否則 ← 移游標、↑ 左移一個注音 ——
+-- 而 paging 標記按過 ↓ 就不會自己拿掉，所以一下子卡在「只能翻頁」、一下子卡在「只能移游標」。
+-- 游標還會被移到最左邊（所有編碼前面，什麼都沒得轉換）或繞回最後；只打一個音時按 ← 則是跑進注音中間。
+-- 這些鍵在 key_binder 之前就在這裡處理掉，key_binder 那幾條規則就碰不到了。原委見 docs/GOTCHAS.md。
+
+-- 音節的切分點（輸入碼的位置）。游標在中間時，librime 只組到游標為止，後面的切分點拿不到，
+-- 所以在游標還在最後時記下來（同一串輸入沿用）。
+local function syllable_stops(env, context)
+  local input = context.input
+  local function current()
+    local stops = {}
+    for _, v in ipairs(context.composition:spans().vertices) do stops[#stops + 1] = v end
+    if stops[#stops] ~= #input then stops[#stops + 1] = #input end
+    return stops
+  end
+  if context.caret_pos == #input then
+    env.stops_input, env.stops = input, current()
+  end
+  if env.stops_input == input then return env.stops end
+  return current()
+end
+
+-- 已經選定的部分（選了前半段之後）的結尾：游標不可以退到這裡（含）之前
+local function confirmed_end(context)
+  local pos = 0
+  for _, seg in ipairs(context.composition:toSegmentation():get_segments()) do
+    if seg.status == "kSelected" or seg.status == "kConfirmed" then pos = seg._end end
+  end
+  return pos
+end
+
+local function move_caret(env, context, seg, dir)
+  local caret, floor = context.caret_pos, confirmed_end(context)
+  -- 前綴掛接的段落（3hello、6sakura…）：前綴本身不是可以停的位置，否則段落會被從前綴後面切開
+  local prefix = prefix_of(seg, env)
+  if prefix then floor = math.max(floor, seg._start + #prefix) end
+  local target = nil
+  for _, stop in ipairs(syllable_stops(env, context)) do
+    if dir < 0 and stop > floor and stop < caret then target = stop end           -- 最靠近的前一個
+    if dir > 0 and stop > caret and stop <= #context.input and not target then target = stop end
+  end
+  if target then context.caret_pos = target end
+end
+
+-- 回傳 kAccepted＝這個鍵在這裡處理完；nil＝交給後面
+local function arrow_keys(env, context, seg, repr)
+  if repr == "Shift+Left" then move_caret(env, context, seg, -1); return kAccepted end
+  if repr == "Shift+Right" then move_caret(env, context, seg, 1); return kAccepted end
+  local paging = seg:has_tag("paging")
+  if repr == "Left" or repr == "Right" then
+    local menu = seg.menu
+    if not menu or menu:empty() then return kAccepted end
+    local ps = env.engine.schema.page_size
+    local start = key_util.page_base(seg, ps)
+    local can = (repr == "Left" and start > 0) or (repr == "Right" and menu:prepare(start + ps + 1) > start + ps)
+    if not can then return kAccepted end          -- 沒有那一頁：什麼都不做（不會變成移游標）
+    -- 掛上 paging 讓 key_binder 的「paging 時 ← → ＝翻頁」接手。只在真的能翻時才掛：
+    -- paging 也會讓空白鍵變成「上屏」，沒翻頁卻掛上的話，空白鍵就打不出一聲。
+    if not paging then seg.tags = seg.tags + Set({ "paging" }) end
+    return nil
+  end
+  if repr == "Up" then
+    -- 選字中交給 key_binder／selector 往上選；還在第一個候選（沒有 paging）時不做事，不再拿來移游標
+    if paging then return nil end
+    return kAccepted
+  end
+  if repr == "Tab" and paging then return kAccepted end   -- 原本是「回到輸入列」，現在沒有那個狀態了
+  return nil
+end
+
 local function processor(key, env)
   local engine = env.engine
   local context = engine.context
@@ -103,6 +180,8 @@ local function processor(key, env)
   if comp:empty() then return kNoop end
   if not context:is_composing() then return kNoop end
   local seg = comp:back()
+  local arrow = arrow_keys(env, context, seg, repr)   -- 放在下面「不插手」之前：一般注音段落也要
+  if arrow then return arrow end
   -- 一般注音／注音文的段落完全交給內建元件，這裡不插手
   if seg:has_tag("abc") or seg:has_tag("all_bpm") then return kNoop end
 

@@ -30,6 +30,8 @@ mix_apc_s2rm_ltk = require("processor_mix_apc_s2rm_ltk")
 p_select_keys = require("processor_p_select_keys")
 -- 單按右 Shift 循環切換語言方案
 schema_cycle = require("processor_schema_cycle")
+-- 編碼列提示（macOS）：游標在編碼中間時畫「|」；候選不只一頁時顯示「‹ 2 ›」（翻頁提示是安裝選項，可在 '/setup 關掉）
+preedit_hint = require("processor_preedit_hint")
 
 --------------------------------------------------------------------------
 -- translator
