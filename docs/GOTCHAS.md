@@ -581,6 +581,31 @@ key_binder 綁不了「單按右 Shift」；`ascii_composer/switch_key` 認得�
   方案設定讀不到 `na_style`，而把 `na_style` 引進方案會讓「換主題」也重編所有方案。
   librime 的 API 測試程式不會自己部署前端設定，沒有那個檔時當成「開」。
 
+### ⚠ 切換提示：小狼毫 0.17.4 在提示還在時游標一動就當掉（「按右 Shift 後按 ← → 整個輸入法卡住」）
+**現象**：按右 Shift 換語言（或左 Shift 切中英），馬上在 App 裡按 ← → 移動游標，輸入法整個沒反應，所有程式都打不出字，
+要等 WeaselServer 重新起來。不是每次都中。
+
+**原因在小狼毫，不在這套設定**（0.17.4；對過當機傾印檔與它的原始碼）：
+- 切換時小狼毫會在游標旁顯示一個「提示」（方案名稱或中／英圖示），預設停 1.2 秒，由畫面執行緒畫。
+- App 裡的游標位置一變，App 會通知小狼毫（`UpdateInputPosition`）。這個通知是在**管線執行緒**上處理的，
+  而 `WeaselPanel::MoveTo` 在「有提示／沒在組字」時會直接呼叫 `RedrawWindow` → `DoPaint`，也就是在管線執行緒上畫。
+- 兩條執行緒同時對同一個 Direct2D 繪圖物件 `BindDC／BeginDraw／EndDraw` → `EndDraw` 裡對空指標取值 → 整個服務當掉。
+- 提示沒顯示時視窗是藏起來的，畫面執行緒不會畫，所以平常沒事；提示開著的那 1.2 秒才有機會撞到。
+
+**處理**：這個提示做成安裝選項「切換提示」（`'/setup`），Windows 預設關。`na_style.yaml` 的 `weasel_notify` →
+`na_weasel.yaml` 的 `show_notifications`；macOS 是 `mac_notify` → `squirrel.custom.yaml` 的 `show_notifications_when`
+（鼠鬚管沒有這個問題，預設開）。上游在 0.17.4 之後修了一批候選窗的當機，但還沒出正式版；出了、確認不再當之後可以把預設改回開。
+代價：關掉之後按右 Shift 換語言沒有畫面提示，要打一個字才看得出現在是哪個語言。
+
+**這類「整個卡住」怎麼查**（沙盒抓不到：它只跑引擎，不跑小狼毫的視窗）：
+1. 先分清楚是當機還是 lua 卡住：`Get-WinEvent` 找 Application 記錄裡 `WeaselServer.exe` 的事件 1000，
+   或看 `%TEMP%\rime.weasel\` 有沒有 `WeaselServer.exe.<pid>.dmp`。有＝當機。
+2. 傾印檔不用裝偵錯工具也能看：它是 minidump，自己讀「例外」與「執行緒」兩個資料流，把出事那條執行緒的堆疊裡
+   落在各模組範圍內的位址列出來（模組＋位移）。
+3. 小狼毫每個版本的 GitHub release 都附 `debug_symbols.7z`（裡面有 `WeaselServer.pdb`）。用系統內建的 `dbghelp.dll`
+   （`SymLoadModuleExW`＋`SymFromAddrW`＋`SymGetLineFromAddrW64`，PowerShell 用 P/Invoke 就能叫）把位移換成函式名與行號，
+   再對同一個 tag 的原始碼看。這次就是這樣看到 `UpdateInputPosition → MoveTo → RedrawWindow → DoPaint:1024`。
+
 ### 小狼毫設定對話框與 `*.custom.yaml`：那兩個檔是使用者的，repo 不可以放東西進去
 工作列圖示右鍵 →「輸入法設定」會連開兩個對話框，按確定就**把整個檔重寫**（註解全掉、鍵重新排序、
 多一段 `customization:`），然後自己部署一次。對過小狼毫 0.17.4 的原始碼（`Configurator.cpp`、
@@ -620,7 +645,7 @@ key_binder 綁不了「單按右 Shift」；`ascii_composer/switch_key` 認得�
 - 只刪那一個鍵，檔案其他內容原樣留著。
 
 驗證：`pwsh tools\rime-test.ps1 -Mode gui`。它用對話框呼叫的同一組 API（librime 的 levers）寫檔，
-所以產生的檔跟真的按對話框一模一樣；再套用、跑安裝腳本、編譯，逐步比對結果（42 條，其中 S01～S09 是選項畫面的按鍵操作）。
+所以產生的檔跟真的按對話框一模一樣；再套用、跑安裝腳本、編譯，逐步比對結果（56 條，其中 S01～S09、N04、N08、P03、P05 是選項畫面的按鍵操作）。
 改到 `rime-apply`、安裝腳本的選項段、或這兩個檔的配置，都要跑這個模式。
 
 ### 在對話框換了配色卻沒變 → 系統在深色模式，而且「跟隨系統」開著
@@ -793,7 +818,15 @@ key_binder 綁不了「單按右 Shift」；`ascii_composer/switch_key` 認得�
 - 介面本身只用預設色＋灰（`90`）＋一個強調色（`36`），不知道使用者的終端機是深色還是淺色；真彩色只用在預覽那一塊。
 - VT 模式：實測 PowerShell 5.1／7 × Windows Terminal／傳統主控台，跑過 `git`、`cmd` 之後 VT 都還開著（主控台模式 `0x7`），
   不需要自己呼叫 `SetConsoleMode`（那要 `Add-Type` 編譯，會讓選單晚半秒出來）。不支援時 `$Host.UI.SupportsVirtualTerminal` 是 false，退回輸入編號的版本。
-- 「輸入編號」版本的 1～8 順序跟 macOS 的 `install.sh` 共用，不要為了畫面的分組去改 `$rows` 的順序 —— 畫面在函式裡自己重排。
+- 「輸入編號」版本的編號順序跟 macOS 的 `install.sh` 共用，不要為了畫面的分組去改 `$rows` 的順序 —— 畫面在函式裡自己重排。
+  新的項目一律加在最後面（編號才不會變）；畫面上數字鍵只能跳到 1～9，第 10 項之後用 ↑↓／End。
+- 說明、「改了什麼」、按鍵提示那幾行的列號是照項目數算的（`$yHelp`…；`install.sh` 是 `Y_HELP`…），加項目不用再改座標；
+  畫面需要的高度是「項目數＋11」列，不夠就退回輸入編號的版本。**現在 13 個項目剛好 24 列，是 macOS「終端機」預設的高度**
+  （標題在第 1 列、說明與「改了什麼」之間不空行，就是為了擠進去）。再加項目之前要先想版面：多一列，Mac 預設視窗就只剩輸入編號的版本。
+- 「編碼列位置」選行內（`inline_preedit: true`）時翻頁提示不會出現，兩邊原因不同：小狼毫的 `< >` 只在編碼列畫在候選窗裡時才排版
+  （`VerticalLayout.cpp`：`page_en && candidates_count && !_style.inline_preedit`）；Mac 的 `processor_preedit_hint.lua` 行內時刻意不畫，怕提示跑進文件。
+- 「每頁候選數」只開放 4～6：選字鍵與標籤都只有六個（`p_select_keys/keys`、`alternative_select_labels`），標籤數少於 page_size 時 librime 不填標籤。
+  `'/` 選單每層最多 6 列是照 6 設計的，選 4 或 5 時某些層會變成兩頁（功能正常，只是要翻頁）。
 - **怎麼測**：畫面不讀標準輸入（它讀的是鍵盤），所以用 `NA_TUI_KEYS="Down,Right,Enter"` 給它一串按鍵；
   `rime-test.ps1 -Mode gui` 的 S01～S09 就是這樣測的。想看版面：`NA_TUI_DUMP=<檔>` 會把最後一格畫面（含控制碼）寫出來，
   丟進終端機 `type` 一下。

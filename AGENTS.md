@@ -33,7 +33,7 @@ PowerShell 5.1 跑、個人資料不可進版控。
    `pwsh tools\rime-test.ps1 -Sync -Mode basic` → 黃金樣本（目前 59 條）必須全 PASS 才算沒退步。
    沙盒是 `%TEMP%\rime_sandbox`，用同一支 `rime-apply.ps1` 攤平，不碰使用者真實資料夾與詞庫。
    沙盒裡「開檔案／跑腳本」的動作一律只記錄、不執行，測試不會開瀏覽器也不會真的跑更新。
-   動到套用腳本、安裝腳本的選項段、或 `weasel`／`default` 的檔案配置，再加跑 `-Mode gui`（42 條，含選項畫面的按鍵操作）。
+   動到套用腳本、安裝腳本的選項段、或 `weasel`／`default` 的檔案配置，再加跑 `-Mode gui`（56 條，含選項畫面的按鍵操作）。
 
 3. **個人資料不進 repo**
    詞頻（`*.userdb/`、`sync/`）、個人短語（`bopomo_onionplus_phrase.txt`）、個人安裝選項（`na_style.custom.yaml`、`na_input.custom.yaml`、`na_menu.custom.yaml`）、
@@ -83,13 +83,13 @@ PowerShell 5.1 跑、個人資料不可進版控。
 
 | 需求 | 檔案 |
 |---|---|
-| **安裝時可選的項目**（目前用哪個主題、直／橫排、翻頁提示、emoji 預設、釋義語言、方案清單） | 預設值分三個檔：`rime/core/na_style.yaml`（主題、字型、字級、排列、翻頁提示）、`na_input.yaml`（emoji、釋義語言）、`na_menu.yaml`（方案清單）—— **新選項要放進對的那個檔**，放錯會讓換主題也重編所有方案；詢問與寫檔 `install.ps1`＋`install.sh`（**兩支要同步改**，只重寫內容有變的檔）；個人值在使用者資料夾對應的 `na_*.custom.yaml`。**別把這些值寫死回 `na_weasel.yaml`／`squirrel.custom.yaml`／方案的 `*.custom.yaml`**，原委見 GOTCHAS「安裝腳本與安裝選項」 |
+| **安裝時可選的項目**（目前用哪個主題、直／橫排、翻頁提示、切換提示、編碼列位置、emoji 預設、釋義語言、每頁候選數、方案清單、右 Shift 換語言） | 預設值分三個檔：`rime/core/na_style.yaml`（主題、字型、字級、排列、翻頁提示、切換提示、編碼列位置）、`na_input.yaml`（emoji、釋義語言、每頁候選數）、`na_menu.yaml`（方案清單、右 Shift 換語言）—— **新選項要放進對的那個檔**，放錯會讓換主題也重編所有方案；詢問與寫檔 `install.ps1`＋`install.sh`（**兩支要同步改**，只重寫內容有變的檔）；個人值在使用者資料夾對應的 `na_*.custom.yaml`。**別把這些值寫死回 `na_weasel.yaml`／`squirrel.custom.yaml`／方案的 `*.custom.yaml`**，原委見 GOTCHAS「安裝腳本與安裝選項」 |
 | 安裝／重新設定流程 | `install.ps1`（Windows，**UTF-8 無 BOM**）、`install.sh`（macOS，bash 3.2 相容）；本機重跑入口 `scripts/rime-setup.cmd`（使用者資料夾裡的 `na-setup.cmd` 會轉過來） |
 | 檔案怎麼從 repo 進到使用者資料夾 | `scripts/rime-apply.ps1`／`rime-apply.sh`（攤平、只複製有變的、依 `na_manifest.txt` 清舊檔、建立使用者的 `weasel.custom.yaml`／`default.custom.yaml`、轉換舊版面的個人檔、產生啟動器） |
 | 配色定義、字型、視窗排版（Windows） | `rime/theme/na_weasel.yaml`（使用者資料夾的 `weasel.custom.yaml` 用 `__include` 接它，見規則 7） |
 | 配色、字型（macOS） | `rime/theme/squirrel.custom.yaml`（**格式與 Weasel 不同，勿互抄**） |
 | 全域快捷鍵、方案清單 | `rime/core/na_default.yaml`（使用者資料夾的 `default.custom.yaml` 用 `__include` 接它，見規則 7） |
-| 單按右 Shift 循環切換語言 | `rime/lua/processor_schema_cycle.lua`；跳過哪些方案：`na_default.yaml` 的 `schema_cycle/skip`；**每個選單方案**的 `*.custom.yaml` 都要掛 `lua_processor@schema_cycle` 在 processors 最前面 |
+| 單按右 Shift 循環切換語言 | `rime/lua/processor_schema_cycle.lua`；開關是安裝選項（`na_menu.yaml` 的 `cycle`／`shift_r`，`'/setup` 的「右 Shift 換語言」）；跳過哪些方案：`na_default.yaml` 的 `schema_cycle/skip`；**每個選單方案**的 `*.custom.yaml` 都要掛 `lua_processor@schema_cycle` 在 processors 最前面 |
 | 「把文字換成另一套字型／符號」的轉換（英文字母樣式、數字樣式） | 用 `rime/lua/filter_cand/projector.lua` 的工廠：`local x = projector("xlit|…|…|", …)`，不要再手寫「建 Projection → apply」的樣板 |
 | processor 裡判斷按鍵（該略過？確認鍵？第幾個選字鍵？當頁起點？） | `rime/lua/p_components/p_key_util.lua`，不要各寫各的 |
 | 注音主方案的按鍵調度（英文標點、掛接段落上屏修正、計算機小鍵盤） | `rime/lua/processor_mix_apc_s2rm_ltk.lua`；新增一種前綴掛接語言在檔頭的 `PREFIXED_SEGMENTS` 加一列 |
