@@ -10,7 +10,7 @@
 #   NA_THEME=light NA_EMOJI=off NA_YES=1 bash -c "$(curl -fsSL <網址>)"
 #   bash ~/.na-plus/install.sh --local --theme light --emoji off --langs ja,en --yes
 #
-#   --theme   matcha | light | fluent | sakura | ocean | latte | dark | midnight | classic
+#   --theme   matcha | light | fluent | sakura | ocean | latte | lavender | mikan | dark | midnight | forest | plum | classic
 #   --dark    auto（系統深色模式時自動換成 Nat Dark）| off
 #   --layout  vertical | horizontal
 #   --size    small | medium | large（候選字級）
@@ -127,6 +127,10 @@ main() {
             latte)   echo "NatLatte" ;;
             dark)    echo "NatDark" ;;
             midnight) echo "NatMidnight" ;;
+            lavender) echo "NatLavender" ;;
+            mikan)   echo "NatMikan" ;;
+            forest)  echo "NatForest" ;;
+            plum)    echo "NatPlum" ;;
             classic) echo "NatLee" ;;
             *) return 1 ;;
         esac
@@ -363,7 +367,7 @@ main() {
         SYS_DARK=0; [ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" = "Dark" ] && SYS_DARK=1
     fi
     dark_note_needed() { # 系統深色＋跟隨系統＋主題本身不是深色 → 實際看到的是 Nat Dark
-        [ "${SYS_DARK}" = 1 ] && [ "${DARK}" = "auto" ] && case "${THEME}" in dark|midnight) return 1 ;; *) return 0 ;; esac
+        [ "${SYS_DARK}" = 1 ] && [ "${DARK}" = "auto" ] && case "${THEME}" in dark|midnight|forest|plum) return 1 ;; *) return 0 ;; esac
     }
 
     local TUI_KEYS="${NA_TUI_KEYS:-}" SCREEN_DONE=0
@@ -397,8 +401,12 @@ theme|fluent|Nat Fluent 低調淡灰＋藍色條|
 theme|sakura|Nat Sakura 櫻花粉|
 theme|ocean|Nat Ocean 海洋藍|
 theme|latte|Nat Latte 拿鐵棕|
+theme|lavender|Nat Lavender 薰衣草紫|
+theme|mikan|Nat Mikan 蜜柑橘|
 theme|dark|Nat Dark 深色|
 theme|midnight|Nat Midnight 午夜藍（深色）|
+theme|forest|Nat Forest 森林綠（深色）|
+theme|plum|Nat Plum 梅子紫（深色）|
 theme|classic|Nat Classic 經典黃綠|
 dark|auto|跟隨系統|系統切到深色模式時，候選窗自動換成 Nat Dark
 dark|off|不跟隨|永遠用上面選的主題
@@ -649,7 +657,7 @@ ITEMS
                     item_of size "${SIZE}"; caption="${caption} · 字級${SHORT}"
                     scheme="$(theme_scheme "${THEME}")"
                     if [ "${R_KEY[focus]}" = dark ] && [ "${DARK}" = auto ]; then
-                        case "${THEME}" in dark|midnight) ;; *) scheme=NatDark; caption='系統切到深色模式時 → Nat Dark' ;; esac
+                        case "${THEME}" in dark|midnight|forest|plum) ;; *) scheme=NatDark; caption='系統切到深色模式時 → Nat Dark' ;; esac
                     fi
                     local back frame text hb ht label cand cmt hcb hct hcl hcc ix=$(( px + 2 )) iw=$(( pw - 4 )) tall=8
                     pc ${scheme} back_color '' 48; back="${GC}"
@@ -828,7 +836,8 @@ ITEMS
         theme_label() { case "$1" in
             matcha) echo 'Nat Matcha 抹茶奶油色' ;; light) echo 'Nat Light 明亮白底' ;; fluent) echo 'Nat Fluent 低調淡灰＋藍色條' ;; sakura) echo 'Nat Sakura 櫻花粉' ;;
             ocean) echo 'Nat Ocean 海洋藍' ;; latte) echo 'Nat Latte 拿鐵棕' ;; dark) echo 'Nat Dark 深色' ;;
-            midnight) echo 'Nat Midnight 午夜藍（深色）' ;; classic) echo 'Nat Classic 經典黃綠' ;; *) echo "$1" ;; esac; }
+            midnight) echo 'Nat Midnight 午夜藍（深色）' ;; lavender) echo 'Nat Lavender 薰衣草紫' ;; mikan) echo 'Nat Mikan 蜜柑橘' ;;
+            forest) echo 'Nat Forest 森林綠（深色）' ;; plum) echo 'Nat Plum 梅子紫（深色）' ;; classic) echo 'Nat Classic 經典黃綠' ;; *) echo "$1" ;; esac; }
         langs_label() {
             local out="" l
             for l in ja ko en extra; do
@@ -865,8 +874,10 @@ ITEMS
             1)  choose_one '主題（候選窗配色，長相見 README 的預覽圖）' "${THEME}" \
                     matcha 'Nat Matcha   抹茶奶油色（預設）' light 'Nat Light    明亮白底' fluent 'Nat Fluent   低調淡灰＋藍色條' \
                     sakura 'Nat Sakura   櫻花粉' \
-                    ocean 'Nat Ocean    海洋藍' latte 'Nat Latte    拿鐵棕' dark 'Nat Dark     深色' \
-                    midnight 'Nat Midnight 午夜藍（深色）' classic 'Nat Classic  經典黃綠'
+                    ocean 'Nat Ocean    海洋藍' latte 'Nat Latte    拿鐵棕' \
+                    lavender 'Nat Lavender 薰衣草紫' mikan 'Nat Mikan    蜜柑橘' dark 'Nat Dark     深色' \
+                    midnight 'Nat Midnight 午夜藍（深色）' forest 'Nat Forest   森林綠（深色）' plum 'Nat Plum     梅子紫（深色）' \
+                    classic 'Nat Classic  經典黃綠'
                 THEME="${CHOICE}" ;;
             2)  choose_one '系統深色模式' "${DARK}" \
                     auto '跟隨系統：系統切到深色模式時，候選窗自動換成 Nat Dark（預設）' off '不跟隨：永遠用上面選的主題'
@@ -930,11 +941,11 @@ ITEMS
     fi
     # 檢查（參數／環境變數／手改的檔頭都可能給出不認得的值）
     local scheme scheme_dark pts
-    scheme="$(theme_scheme "${THEME}")" || { die "不認得的主題：${THEME}（可用：matcha light fluent sakura ocean latte dark midnight classic）"; return 1; }
+    scheme="$(theme_scheme "${THEME}")" || { die "不認得的主題：${THEME}（可用：matcha light fluent sakura ocean latte lavender mikan dark midnight forest plum classic）"; return 1; }
     # 本身就是深色的主題：系統深色模式時不必再換
     # 不跟隨、或主題本身就是深色 → theme_dark 留空（~），深色模式直接沿用 color_scheme。
     # 不可以寫成跟 theme 同名：那會把深色模式釘死在安裝當下的主題（原委見 rime-apply.ps1）。
-    case "${THEME}" in dark|midnight) [ "${DARK}" = "auto" ] && scheme_dark="~" ;; esac
+    case "${THEME}" in dark|midnight|forest|plum) [ "${DARK}" = "auto" ] && scheme_dark="~" ;; esac
     case "${DARK}" in auto) scheme_dark="${scheme_dark:-NatDark}" ;; off) scheme_dark="~" ;; *) die "不認得的深色模式設定：${DARK}（可用：auto off）"; return 1 ;; esac
     pts="$(size_points "${SIZE}")" || { die "不認得的字級：${SIZE}（可用：small medium large）"; return 1; }
     case "${FONT}" in huninn|system) ;; *) die "不認得的字型：${FONT}（可用：huninn system）"; return 1 ;; esac
