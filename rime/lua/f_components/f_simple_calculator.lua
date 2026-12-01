@@ -78,6 +78,10 @@ local function simple_calculator(input)
     -- result = string.format("%f", str_to_cal(input))  -- 小數點位數太短
     local result = str_to_cal(input)
     local shadow  -- 補 local，避免污染共用 lua state
+    -- 除以 0、0/0、溢位：lua 會給 inf／-nan(ind)，以前直接當答案上屏。改報錯，什麼都不送出。
+    if type(result) ~= "number" then return {"Error (input)", input, ""} end
+    if result ~= result then return {"Error (無法計算，例如 0/0)", input, ""} end
+    if result == math.huge or result == -math.huge then return {"Error (除以 0 或數值太大)", input, ""} end
     -- local result_f = string.format("%.19f", result)
     local over14d = check_14_digits(input)[4]
     local check_14_digits = check_14_digits(result)

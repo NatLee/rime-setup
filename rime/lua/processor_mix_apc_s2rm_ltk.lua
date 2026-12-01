@@ -57,13 +57,19 @@ end
 --- '/ 計算機：小鍵盤輸入數字與運算符。
 --- 只在「剛打完 '/（可帶負號、小數點）」或「已經是數字／算式」時才接手，
 --- 否則小鍵盤照常給選字等其他用途。
+--- 輸入停在「剛打完 '/（可帶負號、小數點）」、「已經是數字／算式」，還是都不是。
+local function calc_state(c_input)
+  local just_prefix = string.match(c_input, "'/[-]?[.]?$")
+  local in_number = string.match(c_input, "'/[-]?[.]?%d+%.?%d*$")
+                 or string.match(c_input, "'/[-.rq(]?[%d.]+[-+*/^asrvxqw()][-+*/^asrvxqw().%d]*$")
+  return just_prefix, in_number
+end
+
 local function keypad_input(context, c_input, repr)
   local ch = KEYPAD[string.match(repr, "^KP_([%d%a]+)$")]
   if not ch then return kNoop end
 
-  local just_prefix = string.match(c_input, "'/[-]?[.]?$")
-  local in_number = string.match(c_input, "'/[-]?[.]?%d+%.?%d*$")
-                 or string.match(c_input, "'/[-.rq(]?[%d.]+[-+*/^asrvxqw()][-+*/^asrvxqw().%d]*$")
+  local just_prefix, in_number = calc_state(c_input)
   if not just_prefix and not in_number then return kNoop end
 
   if string.match(ch, "[%d.-]") then        -- 數字、小數點、負號：任何時候都可以接
@@ -193,6 +199,12 @@ local function processor(key, env)
     if #c_input == caret_pos then
       -- 加這個限定是防止游標移到中間時不能翻頁選字
       if seg:has_tag("paging") then return kNoop end
+      -- '/ 算式有錯（反白的候選是空字串）：不送出、也不清掉，留給使用者改；Esc 才取消。
+      -- 以前會把整串算式默默丟掉，什麼都沒上屏 —— 看起來像按了沒反應、又找不回剛打的算式。
+      if seg:has_tag("mf_translator") and select(2, calc_state(c_input)) then
+        local cand = context:get_selected_candidate()
+        if not cand or cand.text == "" then return kAccepted end
+      end
       context:confirm_current_selection()   -- 用 confirm 而不是 commit_text：這樣詞頻才會被記住
       return kAccepted
     end
