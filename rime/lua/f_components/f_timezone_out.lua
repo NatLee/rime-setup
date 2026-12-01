@@ -16,6 +16,9 @@ end
 local function timezone_out()
   local timezone, timezone_2, timezone_3, timezone_4 = utc_timezone(os.date("%z"))
   local timezone_discrpt = os.date("%Z")
+  -- Windows 的 %Z 是系統語系編碼（繁中是 Big5：「台北標準時間」），不是 UTF-8，直接顯示會變亂碼。
+  -- 不是合法 UTF-8 就改用 +08:00 這種寫法。
+  if not utf8.len(timezone_discrpt) then timezone_discrpt = timezone_2 end
   -- local candidate = Candidate("timezone", seg.start, seg._end, timezone, timezone_discrpt)
   return {timezone, timezone_discrpt, timezone_2, timezone_3, timezone_4}
 end

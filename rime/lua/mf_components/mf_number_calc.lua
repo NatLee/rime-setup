@@ -298,12 +298,14 @@ local function calc(input, seg, env, ctx)
       local cc_exp_error = Candidate("simp_mf_cal", seg.start, seg._end, output_exp .. "=" .. s_output, "〔 Waring 規格化算式〕")
       local cc_out_shadow = Candidate("simp_mf_cal", seg.start, seg._end, s_output, "〔 Waring 結果〕")
       local cc_statement = Candidate("simp_mf_cal", seg.start, seg._end, "", "※  會有浮點數誤差和錯誤；括號限兩層三堆；14位數限制")
-      cc_out.preedit = env.prefix .. " " .. c_preedit .. " \t【計算機】"
-      cc_out_error.preedit = env.prefix .. " " .. c_preedit .. " \t【計算機】"
-      cc_exp.preedit = env.prefix .. " " .. c_preedit .. " \t【計算機】"
-      cc_exp_error.preedit = env.prefix .. " " .. c_preedit .. " \t【計算機】"
-      cc_out_shadow.preedit = env.prefix .. " " .. c_preedit .. " \t【計算機】"
-      cc_statement.preedit = env.prefix .. " " .. c_preedit .. " \t【計算機】"
+      -- 編碼列寫出怎麼結束：= 送出結果（processor_mix_apc_s2rm_ltk 的 equal_commit）、Esc 取消
+      local preedit = env.prefix .. " " .. c_preedit .. " \t【計算機】＝ 送出　Esc 取消"
+      cc_out.preedit = preedit
+      cc_out_error.preedit = preedit
+      cc_exp.preedit = preedit
+      cc_exp_error.preedit = preedit
+      cc_out_shadow.preedit = preedit
+      cc_statement.preedit = preedit
       if (c_output:sub(1,1)=="E" or c_output:sub(1,1)=="W") then
         yield(cc_out_error)
         yield(cc_out_shadow)
