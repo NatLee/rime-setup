@@ -46,7 +46,7 @@ macOS 裝完還有兩個系統設定要手動改（腳本改不到）：
 
 | 選項 | 可選的值 | 預設 |
 |---|---|---|
-| 主題 `theme` | `matcha`／`light`／`fluent`／`sakura`／`ocean`／`latte`／`lavender`／`mikan`／`dark`／`midnight`／`forest`／`plum`／`classic`，長相見下方[主題](#主題) | `matcha` |
+| 主題 `theme` | `matcha`／`light`／`fluent`／`sakura`／`ocean`／`latte`／`lavender`／`mikan`／`mint`／`ink`／`paper`／`soda`／`dark`／`midnight`／`forest`／`plum`／`graphite`／`neon`／`terminal`／`cocoa`／`classic`，長相見下方[主題](#主題) | `matcha` |
 | 系統深色模式 `dark` | `auto` 系統切到深色模式時自動換成深色主題／`off` 永遠用上面選的主題 | `auto` |
 | 候選排列 `layout` | `vertical` 直排／`horizontal` 橫排 | `vertical` |
 | 候選字級 `size` | `small`／`medium`／`large` | `medium` |
@@ -90,12 +90,24 @@ macOS 裝完還有兩個系統設定要手動改（腳本改不到）：
 </tr>
 <tr>
 <td align="center"><img src="docs/themes/NatPlum.svg" width="250" alt="Nat Plum"><br><code>plum</code> 梅子（深色）</td>
+<td align="center"><img src="docs/themes/NatMint.svg" width="250" alt="Nat Mint"><br><code>mint</code> 薄荷</td>
+<td align="center"><img src="docs/themes/NatSoda.svg" width="250" alt="Nat Soda"><br><code>soda</code> 汽水（藍底＋珊瑚光棒）</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/themes/NatInk.svg" width="250" alt="Nat Ink"><br><code>ink</code> 水墨（黑白＋一點朱紅）</td>
+<td align="center"><img src="docs/themes/NatPaper.svg" width="250" alt="Nat Paper"><br><code>paper</code> 宣紙（朱紅色條）</td>
+<td align="center"><img src="docs/themes/NatGraphite.svg" width="250" alt="Nat Graphite"><br><code>graphite</code> 石墨（深色的低調）</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/themes/NatNeon.svg" width="250" alt="Nat Neon"><br><code>neon</code> 霓虹（深色）</td>
+<td align="center"><img src="docs/themes/NatTerminal.svg" width="250" alt="Nat Terminal"><br><code>terminal</code> 終端機（深色）</td>
+<td align="center"><img src="docs/themes/NatCocoa.svg" width="250" alt="Nat Cocoa"><br><code>cocoa</code> 可可（深色）</td>
 </tr>
 </table>
 
 預覽圖是照配色畫出來的示意圖（`pwsh tools\theme-preview.ps1` 產生），不是螢幕截圖；實際的字型與間距以輸入法為準
 （預設的候選字型是粉圓體，預覽圖裡用的是你瀏覽器的字型）。
-選了淺色主題又開著「系統深色模式：跟隨」時，系統切到深色會自動換成 Nat Dark。
+選了淺色主題又開著「系統深色模式：跟隨」時，系統切到深色會自動換成 Nat Dark；標了「深色」的八套本身就是深色，不會被換掉。
 
 ### 重新選擇、重新安裝
 
@@ -192,7 +204,7 @@ RIME 只認使用者資料夾**根目錄**的方案與設定檔，而這個 repo
 
    ```yaml
    patch:
-     theme: NatLight        # NatMatcha／NatLight／NatFluent／NatSakura／NatOcean／NatLatte／NatLavender／NatMikan／NatDark／NatMidnight／NatForest／NatPlum／NatLee
+     theme: NatLight        # NatMatcha／NatLight／NatFluent／NatSakura／NatOcean／NatLatte／NatLavender／NatMikan／NatMint／NatInk／NatPaper／NatSoda／NatDark／NatMidnight／NatForest／NatPlum／NatGraphite／NatNeon／NatTerminal／NatCocoa／NatLee
      theme_dark: NatDark    # 系統深色模式時用的主題
      font_point: 20         # 候選字級（macOS 是 mac_font_point）
      emoji: 0               # 1 開／0 關
