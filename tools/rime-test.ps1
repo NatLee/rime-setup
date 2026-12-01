@@ -395,7 +395,7 @@ switch ($Mode) {
       'C04 csh 仍是 devkit' = @("'/csh",  'h')          # 蓋掉的話會變成 '/cshello.world
       'C05 rgb1 仍是 devkit'= @("'/rgb1", '')           # 蓋掉的話會變成 '/rgb1a73e8
       'C06 f 仍是日期'      = @("'/f",    '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]')
-      'C07 de 仍是日期'     = @("'/de",   '*th')
+      'C07 de 仍是日期'     = @("'/de",   '*[0-9][snrt][tdh]')   # 英文序數 1st/2nd/3rd/4th（只寫 *th 的話每月 1、2、3、21… 號會誤判失敗）
       'C08 ts 仍是時間戳'   = @("'/ts",   '[0-9]*')      # 相等不介入，否則蓋掉 devkit
     }
     foreach ($k in $ccases.Keys) {
