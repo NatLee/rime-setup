@@ -271,6 +271,142 @@ patch:
     hilited_candidate_label_color: 0xFFD4EF # 高亮候選標籤 #EFD4FF
     hilited_comment_text_color: 0xFFE0F5 # 高亮候選註釋 #F5E0FF
 
+  # 薄荷：淡綠底＋薄荷綠光棒
+  "preset_color_schemes/NatMint":
+    name: Nat Mint
+    author: NatLee
+    back_color: 0xF6FAF2 # 底色 #F2FAF6
+    border_color: 0xD4E3C5 # 邊框 #C5E3D4
+    text_color: 0x3D4A2B # 編碼列文字 #2B4A3D
+    hilited_text_color: 0x4D6E0A # 編碼列高亮段文字 #0A6E4D
+    hilited_back_color: 0xE6F1DB # 編碼列高亮段底色 #DBF1E6
+    label_color: 0x84956F # 候選標籤 #6F9584
+    candidate_text_color: 0x29331C # 候選字 #1C3329
+    comment_text_color: 0x587A1F # 註釋 #1F7A58
+    hilited_candidate_back_color: 0x567A0F # 高亮候選底色 #0F7A56
+    hilited_candidate_text_color: 0xFFFFFF # 高亮候選文字 #FFFFFF
+    hilited_candidate_label_color: 0xEAF8DD # 高亮候選標籤 #DDF8EA
+    hilited_comment_text_color: 0xF1FBE8 # 高亮候選註釋 #E8FBF1
+
+  # 水墨：紙白底＋墨黑光棒，色條是一點朱紅（全套只有這一個顏色）
+  "preset_color_schemes/NatInk":
+    name: Nat Ink
+    author: NatLee
+    back_color: 0xF8FAFA # 底色 #FAFAF8
+    border_color: 0xD2D6D6 # 邊框 #D6D6D2
+    text_color: 0x383A3A # 編碼列文字 #3A3A38
+    hilited_text_color: 0x111111 # 編碼列高亮段文字 #111111
+    hilited_back_color: 0xE2E6E6 # 編碼列高亮段底色 #E6E6E2
+    label_color: 0x818585 # 候選標籤 #858581
+    candidate_text_color: 0x161616 # 候選字 #161616
+    comment_text_color: 0x5F6363 # 註釋 #63635F
+    hilited_candidate_back_color: 0x1E1E1E # 高亮候選底色 #1E1E1E
+    hilited_candidate_text_color: 0xFFFFFF # 高亮候選文字 #FFFFFF
+    hilited_candidate_label_color: 0xB8BDBD # 高亮候選標籤 #BDBDB8
+    hilited_comment_text_color: 0xCFD4D4 # 高亮候選註釋 #D4D4CF
+
+  # 宣紙：米黃底＋淡褐光棒＋朱紅色條（高亮不靠大色塊，像蓋了一個印）
+  "preset_color_schemes/NatPaper":
+    name: Nat Paper
+    author: NatLee
+    back_color: 0xDFEFF6 # 底色 #F6EFDF
+    border_color: 0xB2CFDC # 邊框 #DCCFB2
+    text_color: 0x3A4E5A # 編碼列文字 #5A4E3A
+    hilited_text_color: 0x2833A6 # 編碼列高亮段文字 #A63328
+    hilited_back_color: 0xC4E0EF # 編碼列高亮段底色 #EFE0C4
+    label_color: 0x64808F # 候選標籤 #8F8064
+    candidate_text_color: 0x18262E # 候選字 #2E2618
+    comment_text_color: 0x445F6E # 註釋 #6E5F44
+    hilited_candidate_back_color: 0xBFDCEA # 高亮候選底色 #EADCBF
+    hilited_candidate_text_color: 0x18262E # 高亮候選文字 #2E2618
+    hilited_candidate_label_color: 0x2833A6 # 高亮候選標籤 #A63328
+    hilited_comment_text_color: 0x38505E # 高亮候選註釋 #5E5038
+
+  # 汽水：淡藍底＋珊瑚紅光棒（冷底暖光棒的撞色）
+  "preset_color_schemes/NatSoda":
+    name: Nat Soda
+    author: NatLee
+    back_color: 0xFCF8EF # 底色 #EFF8FC
+    border_color: 0xEEE1C4 # 邊框 #C4E1EE
+    text_color: 0x50432A # 編碼列文字 #2A4350
+    hilited_text_color: 0x223AB8 # 編碼列高亮段文字 #B83A22
+    hilited_back_color: 0xDAE3FF # 編碼列高亮段底色 #FFE3DA
+    label_color: 0x9F906F # 候選標籤 #6F909F
+    candidate_text_color: 0x3A2F1B # 候選字 #1B2F3A
+    comment_text_color: 0x8A6D17 # 註釋 #176D8A
+    hilited_candidate_back_color: 0x1F37B8 # 高亮候選底色 #B8371F
+    hilited_candidate_text_color: 0xFFFFFF # 高亮候選文字 #FFFFFF
+    hilited_candidate_label_color: 0xD8E0FF # 高亮候選標籤 #FFE0D8
+    hilited_comment_text_color: 0xE6EBFF # 高亮候選註釋 #FFEBE6
+
+  # 石墨：深灰底＋略亮的灰光棒＋藍色條（深色版的低調）
+  "preset_color_schemes/NatGraphite":
+    name: Nat Graphite
+    author: NatLee
+    back_color: 0x242424 # 底色 #242424
+    border_color: 0x3A3A3A # 邊框 #3A3A3A
+    text_color: 0xC8C8C8 # 編碼列文字 #C8C8C8
+    hilited_text_color: 0xFFB66C # 編碼列高亮段文字 #6CB6FF
+    hilited_back_color: 0x40362F # 編碼列高亮段底色 #2F3640
+    label_color: 0x8A8A8A # 候選標籤 #8A8A8A
+    candidate_text_color: 0xEDEDED # 候選字 #EDEDED
+    comment_text_color: 0xA0A0A0 # 註釋 #A0A0A0
+    hilited_candidate_back_color: 0x383838 # 高亮候選底色 #383838
+    hilited_candidate_text_color: 0xFFFFFF # 高亮候選文字 #FFFFFF
+    hilited_candidate_label_color: 0xFFB66C # 高亮候選標籤 #6CB6FF
+    hilited_comment_text_color: 0xC4C4C4 # 高亮候選註釋 #C4C4C4
+
+  # 霓虹：近黑紫底＋桃紅光棒＋青色註釋與色條（深色）
+  "preset_color_schemes/NatNeon":
+    name: Nat Neon
+    author: NatLee
+    back_color: 0x1F1014 # 底色 #14101F
+    border_color: 0x5C2A3A # 邊框 #3A2A5C
+    text_color: 0xF0CCD5 # 編碼列文字 #D5CCF0
+    hilited_text_color: 0xE0F05C # 編碼列高亮段文字 #5CF0E0
+    hilited_back_color: 0x451F2A # 編碼列高亮段底色 #2A1F45
+    label_color: 0xC27C8E # 候選標籤 #8E7CC2
+    candidate_text_color: 0xFFECF1 # 候選字 #F1ECFF
+    comment_text_color: 0xCCD95C # 註釋 #5CD9CC
+    hilited_candidate_back_color: 0x781CB8 # 高亮候選底色 #B81C78
+    hilited_candidate_text_color: 0xFFFFFF # 高亮候選文字 #FFFFFF
+    hilited_candidate_label_color: 0xEFD9FF # 高亮候選標籤 #FFD9EF
+    hilited_comment_text_color: 0xF2E0FF # 高亮候選註釋 #FFE0F2
+
+  # 終端機：黑底綠字，光棒與編碼列高亮段都是反白（深色）
+  "preset_color_schemes/NatTerminal":
+    name: Nat Terminal
+    author: NatLee
+    back_color: 0x0C120C # 底色 #0C120C
+    border_color: 0x1F3A1F # 邊框 #1F3A1F
+    text_color: 0x8AD67F # 編碼列文字 #7FD68A
+    hilited_text_color: 0x0C120C # 編碼列高亮段文字 #0C120C
+    hilited_back_color: 0x8AD67F # 編碼列高亮段底色 #7FD68A
+    label_color: 0x649C5A # 候選標籤 #5A9C64
+    candidate_text_color: 0xBEF5B6 # 候選字 #B6F5BE
+    comment_text_color: 0x6AB85D # 註釋 #5DB86A
+    hilited_candidate_back_color: 0x53D339 # 高亮候選底色 #39D353
+    hilited_candidate_text_color: 0x0A1404 # 高亮候選文字 #04140A
+    hilited_candidate_label_color: 0x1E4A0B # 高亮候選標籤 #0B4A1E
+    hilited_comment_text_color: 0x193D0A # 高亮候選註釋 #0A3D19
+
+  # 可可：深棕底＋琥珀光棒（光棒上是深色字；深色）
+  "preset_color_schemes/NatCocoa":
+    name: Nat Cocoa
+    author: NatLee
+    back_color: 0x151A23 # 底色 #231A15
+    border_color: 0x2A3445 # 邊框 #45342A
+    text_color: 0xC5D3E3 # 編碼列文字 #E3D3C5
+    hilited_text_color: 0x6BB3F2 # 編碼列高亮段文字 #F2B36B
+    hilited_back_color: 0x222B3A # 編碼列高亮段底色 #3A2B22
+    label_color: 0x788BA3 # 候選標籤 #A38B78
+    candidate_text_color: 0xE1EBF5 # 候選字 #F5EBE1
+    comment_text_color: 0x7AA1C9 # 註釋 #C9A17A
+    hilited_candidate_back_color: 0x4FA0E8 # 高亮候選底色 #E8A04F
+    hilited_candidate_text_color: 0x06182B # 高亮候選文字 #2B1806
+    hilited_candidate_label_color: 0x0A355A # 高亮候選標籤 #5A350A
+    hilited_comment_text_color: 0x0F3657 # 高亮候選註釋 #57360F
+
   # 經典主題
   "preset_color_schemes/NatLee":
     name: Nat x Theme

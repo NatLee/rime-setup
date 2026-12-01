@@ -534,7 +534,7 @@ key_binder 綁不了「單按右 Shift」；`ascii_composer/switch_key` 認得�
 - `style/hover_type` 只認 `none`／`semi_hilite`／`hilite`；`style/layout/align_type` 只認 `top`／`center`／`bottom`。
 - `margin_y` 會被自動撐到至少等於 `hilite_padding_y`，設小了沒用。
 - 光棒圓角是 `layout/round_corner`，視窗圓角是 `layout/corner_radius`，兩個名字很像、別寫反。
-- 新增一個會出現在配色裡的顏色鍵，九套主題都要補；`tools/theme-preview.ps1` 畫圖時用的排版數字
+- 新增一個會出現在配色裡的顏色鍵，每一套主題都要補；`tools/theme-preview.ps1` 畫圖時用的排版數字
   是寫死在腳本裡對應 `layout` 的，改了排版記得一起改，再重產預覽圖。
 - 鼠鬚管的排版鍵另成一套（對過 `SquirrelTheme.swift`）。對照：
   | 想要的效果 | 小狼毫 | 鼠鬚管 |

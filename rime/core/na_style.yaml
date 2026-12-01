@@ -18,7 +18,9 @@
 
 # ── 主題（候選窗配色）──
 # NatMatcha 抹茶｜NatLight 明亮｜NatFluent 低調｜NatSakura 櫻花｜NatOcean 海洋｜NatLatte 拿鐵｜NatLavender 薰衣草｜NatMikan 蜜柑
-# NatDark 深色｜NatMidnight 午夜｜NatForest 森林（深色）｜NatPlum 梅子（深色）｜NatLee 經典。長相見 README 的預覽圖。
+# NatMint 薄荷｜NatInk 水墨｜NatPaper 宣紙｜NatSoda 汽水
+# 深色：NatDark 深色｜NatMidnight 午夜｜NatForest 森林｜NatPlum 梅子｜NatGraphite 石墨｜NatNeon 霓虹｜NatTerminal 終端機｜NatCocoa 可可
+# NatLee 經典。長相見 README 的預覽圖。
 # 配色定義在 na_weasel.yaml（Windows）／squirrel.custom.yaml（macOS）
 theme: NatMatcha
 theme_dark: NatDark # 系統深色模式時用的主題（預設跟隨系統換成深色）。不想跟隨：在個人檔寫 theme_dark: ~
