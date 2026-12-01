@@ -47,7 +47,14 @@ local function simple_calculator(input)
   -- if check_14_digits(input)[4] then return {"Warning (Input over 14 digits)", input, ""} end
   -- if error_digits > 9223372036854775807 then return {"Error (over 2⁶³-1)", input, ""} end
 
-  local input = string.gsub(input, "[-+*/]+([-+*/^])", "%1")  --重複(誤按)算符，不用回刪(一)
+  -- 重複(誤按)算符，不用回刪(一)：連按的算符只留最後一個（3+*2 → 3*2）。
+  -- 例外：* / 後面接的 - 是負號，要保留（3*-2 → -6、6/-3 → -2），否則會被當成誤按算成 3-2。
+  -- 「--」一律收成一個 -：在 lua 裡 -- 是註解，留著會把後面整段吃掉。
+  local input = string.gsub(input, "[-+*/]+[-+*/^]", function(ops)
+    local prev, last = ops:sub(-2, -2), ops:sub(-1)
+    if last == "-" and (prev == "*" or prev == "/") then return prev .. last end
+    return last
+  end)
   local input = string.gsub(input, "[%^]+([+*/^])", "%1")  --重複(誤按)算符，不用回刪(二)，使次方後負號可行，如： 3^-2 等
   local input = string.gsub(input, "%.([-+*/^()])", "%1")  -- 允許小數點末尾多加，如：237.+271
   local input = string.gsub(input, "([)%d])[(]", "%1*(")  -- 2(9) 或 (2)(9) 中間轉為乘法
