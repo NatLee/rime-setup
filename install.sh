@@ -384,6 +384,7 @@ main() {
         #   ‧ 顏色讀 repo 的 squirrel.custom.yaml，預覽畫的就是鼠鬚管會用的那組顏色。終端機有
         #     COLORTERM=truecolor（macOS 26 起的「終端機」、iTerm2…）用真彩色，否則換算成 256 色。
         #   ‧ 用替代畫面（離開後終端機回到原本的內容）；Ctrl+C 也會把終端機還原。
+        #   ‧ 視窗不夠大會先請終端機放大（見 tui_fit_window），離開時縮回原本的大小。
         #   ‧ 終端機太小、不是終端機、或 NA_PLAIN=1 → 退回下面「輸入編號」的版本。
         #   ‧ 測試用：NA_TUI_KEYS（例如 "Down,Right,Enter"；Wait＝停四秒）＝不讀鍵盤，照這串按鍵走；
         #     NA_TUI_DUMP＝把最後一格畫面（含控制碼）寫進這個檔；NA_TUI_COLS＝假裝的終端機寬度。
@@ -502,6 +503,37 @@ ITEMS
             n=${#s}
             while [ ${n} -gt 0 ]; do n=$(( n - 1 )); cells "${s:0:n}"; [ ${CELLS} -le $(( $2 - 1 )) ] && break; done
             FIT="${s:0:n}…"
+        }
+
+        # 右邊的候選窗預覽要 TUI_WIDE 欄（預覽從第 70 欄起、寬 32，再留 2 格），整個畫面要 TUI_TALL 列。
+        # 「終端機」新開的視窗預設只有 80×24，'/setup 開的視窗與 curl 安裝都會看不到預覽，
+        # 所以進畫面前請終端機把視窗放大（XTWINOPS「CSI 8;列;欄 t」，「終端機」與 iTerm2 都支援），
+        # 離開時再縮回原本的大小。只放大、不縮小；視窗全螢幕或終端機不理這個請求時就照舊（畫面會提示加寬）。
+        # NA_TUI_RESIZE=0 不調整視窗。
+        local TUI_WIDE=104 TUI_TALL=$(( ${#R_KEY[@]} + 11 )) TUI_RESIZED=""
+        tui_fit_window() {
+            [ "${NA_TUI_RESIZE:-1}" = 0 ] && return 0
+            case "${TERM_PROGRAM:-}" in Apple_Terminal|iTerm.app) ;; *) return 0 ;; esac
+            local s r c wr wc i=0
+            s="$(stty size 2>/dev/null < /dev/tty)"
+            case "${s}" in *' '*) ;; *) return 0 ;; esac
+            r="${s% *}"; c="${s#* }"
+            case "${r}${c}" in *[!0-9]*) return 0 ;; esac
+            wr=${r}; [ ${r} -lt ${TUI_TALL} ] && wr=${TUI_TALL}
+            wc=${c}; [ ${c} -lt $(( TUI_WIDE + 2 )) ] && wc=$(( TUI_WIDE + 2 ))
+            [ ${wr} = ${r} ] && [ ${wc} = ${c} ] && return 0
+            printf '\033[8;%s;%st' "${wr}" "${wc}"
+            TUI_RESIZED="${r};${c}"
+            # 視窗放大是非同步的：等 stty 看到新的大小（最多約 0.5 秒），第一格畫面才不會用舊寬度畫
+            while [ ${i} -lt 10 ]; do
+                sleep 0.05
+                [ "$(stty size 2>/dev/null < /dev/tty)" != "${s}" ] && break
+                i=$(( i + 1 ))
+            done
+        }
+        tui_unfit_window() {
+            [ -n "${TUI_RESIZED}" ] || return 0
+            printf '\033[8;%st' "${TUI_RESIZED}"; TUI_RESIZED=""
         }
 
         tui_run() {
@@ -650,7 +682,10 @@ ITEMS
 
                 # ── 右邊：用主題真正的顏色畫一個候選窗 ──
                 local px=70 pw=32
-                if [ ${cols} -ge $(( px + pw + 2 )) ]; then
+                if [ ${cols} -lt $(( px + pw + 2 )) ]; then
+                    # 放不下預覽（視窗太窄、而且沒能自動放大）：在標題旁邊說一聲，拉寬後按任一鍵就會畫出來
+                    at 1 18; put "${K_DIM}（視窗拉寬到 $(( px + pw + 2 )) 欄以上，右邊會出現候選窗的預覽）${K_RESET}"
+                else
                     local name scheme caption
                     item_of theme "${THEME}"; name="${SHORT#Nat }"; name="Nat ${name%% *}"
                     item_of layout "${LAYOUT}"; caption="${name} · ${SHORT}"
@@ -759,6 +794,7 @@ ITEMS
             tui_restore() {
                 printf '%s' "${CSI}0m${CSI}?25h${CSI}?1049l"
                 [ -n "${STTY_SAVED}" ] && stty "${STTY_SAVED}" 2>/dev/null < /dev/tty
+                tui_unfit_window
             }
             if [ -z "${SCRIPTED}" ]; then
                 STTY_SAVED="$(stty -g 2>/dev/null < /dev/tty)"
@@ -822,10 +858,11 @@ ITEMS
         local use_screen=0 tsize=""
         if [ -n "${TUI_KEYS}" ]; then use_screen=1
         elif [ -z "${NA_PLAIN:-}" ] && [ "${TTY}" = /dev/tty ] && [ -t 1 ] && [ "${TERM:-dumb}" != dumb ]; then
+            tui_fit_window
             tsize="$(stty size 2>/dev/null < /dev/tty)"
             case "${tsize}" in *' '*) [ "${tsize% *}" -ge $(( ${#R_KEY[@]} + 11 )) ] 2>/dev/null && [ "${tsize#* }" -ge 72 ] 2>/dev/null && use_screen=1 ;; esac
         fi
-        if [ ${use_screen} = 1 ]; then tui_run && SCREEN_DONE=1; fi
+        if [ ${use_screen} = 1 ]; then tui_run && SCREEN_DONE=1; else tui_unfit_window; fi
     fi
 
     if [ ${INTERACTIVE} = 1 ] && [ ${SCREEN_DONE} = 0 ]; then
