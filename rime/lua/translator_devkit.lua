@@ -104,6 +104,12 @@ local function translate(input, seg, env)
       yield_c(gen_pw(len), "〔隨機密碼 " .. len .. " 碼・" .. i .. "〕")
     end
 
+  --- '/rgb、'/cs 還沒接參數：給用法提示（沒有候選的話，空白會把「'/rgb」原樣打進文件）
+  elseif body == "rgb" then
+    yield_c("", "〔接 3 或 6 位色碼，如 '/rgb1a73e8〕")
+  elseif body == "cs" then
+    yield_c("", "〔接用 . 或 - 分隔的單字，如 '/cshello.world〕")
+
   --- '/rgb<hex>：色碼轉換（3 或 6 位）
   elseif string.match(body, "^rgb%x+$") then
     local h = string.match(body, "^rgb(%x+)$")
