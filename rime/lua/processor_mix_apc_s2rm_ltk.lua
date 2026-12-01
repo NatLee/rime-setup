@@ -3,7 +3,7 @@
 注音主方案（bopomo_onionplus）的按鍵調度。名字是上游三個 processor 合併後的縮寫：
   apc  ascii_punct_change  英文標點模式下，Shift+, Shift+. 直接出半形 , .
   s2rm space → return      掛接語言（英／日／韓…）的段落按空白／Enter 時的上屏修正
-  ltk  lua_tran_kp         '/ 計算機裡，小鍵盤可以輸入數字與運算符
+  ltk  lua_tran_kp         '/ 計算機裡，小鍵盤可以輸入數字與運算符（另外 = 送出結果）
 另外（不在縮寫裡）：方向鍵一個鍵只有一個意思（← → 翻頁、↑ ↓ 選字、Shift+← → 移游標），見 arrow_keys。
 
 （'/ 指令的「選中即執行」不在這裡，在排在更前面的 processor_p_run_files.lua。
@@ -63,6 +63,20 @@ local function calc_state(c_input)
   local in_number = string.match(c_input, "'/[-]?[.]?%d+%.?%d*$")
                  or string.match(c_input, "'/[-.rq(]?[%d.]+[-+*/^asrvxqw()][-+*/^asrvxqw().%d]*$")
   return just_prefix, in_number
+end
+
+--- '/ 計算機：按 = 送出結果（第一個候選），跟一般計算機一樣。
+--- 不攔的話 = 會被 key_binder 當成翻頁、或被 punctuator 接成全形＝，看起來就是「結束不了」。
+--- 算式有錯（第一個候選是空字串）時吃掉這個鍵、什麼都不送，免得上屏一堆編碼。
+local function equal_commit(context, seg, c_input, repr)
+  if repr ~= "equal" and repr ~= "KP_Equal" then return kNoop end
+  local _, in_number = calc_state(c_input)
+  if not in_number then return kNoop end
+  local cand = seg:get_candidate_at(0)
+  if not cand or cand.text == "" then return kAccepted end
+  seg.selected_index = 0
+  context:confirm_current_selection()
+  return kAccepted
 end
 
 local function keypad_input(context, c_input, repr)
@@ -224,8 +238,10 @@ local function processor(key, env)
     return kNoop
   end
 
-  -- ── '/ 計算機的小鍵盤 ──
+  -- ── '/ 計算機：= 送出結果、小鍵盤輸入 ──
   if seg:has_tag("mf_translator") then
+    local r = equal_commit(context, seg, c_input, repr)
+    if r ~= kNoop then return r end
     return keypad_input(context, c_input, repr)
   end
 

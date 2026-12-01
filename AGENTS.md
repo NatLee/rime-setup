@@ -30,7 +30,7 @@ PowerShell 5.1 跑、個人資料不可進版控。
    `pwsh scripts\rime-update.ps1 -SkipPull` 一次做完套用＋判斷要不要部署／重啟。
 
 2. **驗證一律在沙盒，不要用「看起來對」當結論**
-   `pwsh tools\rime-test.ps1 -Sync -Mode basic` → 黃金樣本（目前 63 條）必須全 PASS 才算沒退步。
+   `pwsh tools\rime-test.ps1 -Sync -Mode basic` → 黃金樣本（目前 65 條）必須全 PASS 才算沒退步。
    沙盒是 `%TEMP%\rime_sandbox`，用同一支 `rime-apply.ps1` 攤平，不碰使用者真實資料夾與詞庫。
    沙盒裡「開檔案／跑腳本」的動作一律只記錄、不執行，測試不會開瀏覽器也不會真的跑更新。
    動到套用腳本、安裝腳本的選項段、或 `weasel`／`default` 的檔案配置，再加跑 `-Mode gui`（56 條，含選項畫面的按鍵操作）。
