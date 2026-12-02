@@ -97,7 +97,7 @@ PowerShell 5.1 跑、個人資料不可進版控。
 | 主方案行為（選字鍵、開關、filter/translator 掛載） | `rime/bopomofo/bopomo_onionplus.custom.yaml` |
 | ⇧1~6 選字的按鍵與標籤 | 鍵：`p_select_keys/keys` ＋ `rime/lua/processor_p_select_keys.lua`；標籤：`menu/alternative_select_labels`（**別設** `alternative_select_keys`，macOS 標籤會壞） |
 | 方案顯示名稱 | **直接改 `*.schema.yaml` 的 `schema/name`**（少數允許直接改上游檔的地方）。小狼毫的「輸入法設定」對話框讀的是原始名稱，不吃 custom 的 patch；只 patch 的話選單對了、對話框還是舊名 |
-| emoji 聯想、字集過濾、符號標註的對照表 | `rime/opencc/*.txt` 是來源，輸入法讀的是編譯後的 `.ocd2`。**改了 .txt 要跑 `pwsh tools\opencc-build.ps1` 重編**（需要 Docker），兩個檔一起提交 |
+| emoji 聯想、字集過濾、符號標註的對照表 | `rime/opencc/*.txt` 是來源，輸入法讀的是編譯後的 `.ocd2`。**改了 .txt 要跑 `pwsh tools\opencc-build.ps1` 重編**（需要 Docker），兩個檔一起提交。改了 `emoji_t.txt` 先跑 `pwsh tools\emoji-check.ps1`（不是 Unicode 標準寫法的 emoji 會畫成黑白或多一個方塊；`-Fix` 自動改） |
 | 候選字型（粉圓體／系統字型） | 預設值（系統字型）在 `rime/core/na_style.yaml` 的 `font_face`／`comment_font_face`／`mac_*`；安裝腳本選粉圓體時偵測或下載安裝字型，再把實際的字型名稱寫進個人選項檔。字型檔不進 repo |
 | 新增一個主題 | 配色加進 `rime/theme/na_weasel.yaml` **和** `squirrel.custom.yaml`（小狼毫那套最後一行要有 `__patch: na_style:/weasel_paging`，否則「翻頁提示」關不掉它的 `< >`）→ `install.ps1`、`install.sh` 的主題清單與對照表 → `pwsh tools\theme-preview.ps1` 重產預覽圖 → README「主題」那張表加一格 |
 | `'/setup`（選項畫面） | 就是安裝腳本的互動選單。Windows 是 `install.ps1` 的 `Show-OptionsScreen`（方向鍵操作、右邊即時預覽主題；用 `NA_TUI_KEYS` 給按鍵腳本來測；改了版面要跑 `pwsh tools\setup-screenshot.ps1` 重產 README 的截圖並打開來看），終端機不支援時退回「目前的設定」那個輸入編號的迴圈；macOS 是 `install.sh` 裡的 `tui_run`（同一個畫面的 bash 3.2 版，**兩邊版面要同步改**；一樣吃 `NA_TUI_KEYS`／`NA_TUI_DUMP`，另有 `NA_TUI_COLS`、`NA_SYS_DARK` 給測試用）。輸入法端的入口在 `p_run_pattern.lua` 的 `setup` 與 `mf_menu_data.lua` 的 `set` 選單。它開的視窗成功會自己關（Windows：`scripts/rime-setup.cmd`；macOS：`rime-apply.sh` 產生的 `na-setup.command`）。小狼毫對話框選的配色／方案清單怎麼跟選項並存：GOTCHAS「小狼毫設定對話框與 `*.custom.yaml`」 |
