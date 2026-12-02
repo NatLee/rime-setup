@@ -38,8 +38,10 @@ mac_font_face: "PingFangTC-Semibold" # macOS：候選字
 mac_comment_font_face: "PingFangTC-Regular" # macOS：註釋
 # Windows 的固定行高（字級的百分比）。不固定的話，一列只要用到後備字型（emoji 的 Segoe UI Emoji、
 # 粉圓沒有的字用的正黑體），那一列就照後備字型的上下高度撐高，候選框跟著一跳一跳。
-# 數值＝候選字型自己的行高（字型檔的 OS/2 winAscent＋winDescent），所以沒有後備字的列跟以前一樣高：
-#   微軟正黑體 1.076＋0.254 em → 133／108；jf open 粉圓 1.000＋0.146 em → 115／100（安裝腳本跟著字型寫）。
+# 行框要大到裝得下所有字的筆畫：小狼毫算列高時，筆畫超出行框的部分（overhang）還會再加回去，所以只是
+# 固定行高不夠。要裝下的：emoji 最高 0.964／最低 −0.245 em、大寫重音字母（É）0.979、英文 g y −0.254。
+#   微軟正黑體：自己的行框 1.076＋0.254 em 就裝得下 → 133／108（跟不固定時一樣高）
+#   jf open 粉圓：自己的行框只有 1.000＋0.146 em，裝不下 → 改成 0.98＋0.26 em ＝ 124／98（安裝腳本跟著字型寫）
 # 原委見 docs/GOTCHAS.md「候選框高度一跳一跳」。
 weasel_linespacing: 133 # 行高
 weasel_baseline: 108 # 基線離這一行頂端多遠

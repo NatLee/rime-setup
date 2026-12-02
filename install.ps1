@@ -959,7 +959,7 @@ function Install-NaPlus {
     # 字型的「家族名稱」帶版本號（jf open 粉圓 2.1），所以先看電腦上裝的是哪一版、用它真正的名字；
     # 沒裝才下載。裝在使用者自己的字型資料夾，不需要系統管理員權限。下載失敗就退回系統字型，不中斷安裝。
     $fontFace = 'Microsoft JhengHei:bold, Segoe UI Emoji'; $commentFace = 'Microsoft JhengHei, Segoe UI'
-    # 固定行高跟著候選字型走（emoji 那列才不會變高）：正黑體 133／108，粉圓 115／100
+    # 固定行高跟著候選字型走（emoji 那列才不會變高）：正黑體 133／108，粉圓 124／98
     $lineSpacing = 133; $baseline = 108
     if ($opt.font -eq 'huninn') {
         function Find-Huninn {
@@ -1004,7 +1004,7 @@ function Install-NaPlus {
             # 粉圓體只有一種字重，不加 :bold（合成的粗體會糊）。後面接正黑體當後備，粉圓沒有的字才會用到。
             $fontFace = "$family, Microsoft JhengHei, Segoe UI Emoji"
             $commentFace = "$family, Microsoft JhengHei, Segoe UI"
-            $lineSpacing = 115; $baseline = 100     # 粉圓自己的行高（見 na_style.yaml「字型」）
+            $lineSpacing = 124; $baseline = 98      # 裝得下 emoji 與英文下伸部的行框（見 na_style.yaml「字型」）
         }
     }
     $langs = @($opt.langs -split '[,\s]+' | Where-Object { $_ -and $_ -ne 'none' })
