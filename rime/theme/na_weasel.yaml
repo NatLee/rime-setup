@@ -53,6 +53,9 @@ patch:
     comment_font_face: { __include: "na_style:/comment_font_face" } # 安裝選項，跟候選字同一套字型
     comment_font_point: { __include: "na_style:/label_font_point" } # 註釋與標籤一致
     layout:
+      # 固定行高：有 emoji 或後備字型的列不會變高（安裝選項跟著字型寫，見 na_style.yaml「字型」）。兩個都要非 0 才生效
+      linespacing: { __include: "na_style:/weasel_linespacing" }
+      baseline: { __include: "na_style:/weasel_baseline" }
       margin_x: 8 # 視窗左右內距
       margin_y: 6 # 視窗上下內距。小狼毫會把它撐到至少等於光棒的上下內距（hilite_padding_y）
       border_width: 1 # 細邊框（淺色主題在白底視窗上靠它跟背景分開）

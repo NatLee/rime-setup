@@ -552,6 +552,25 @@ key_binder 綁不了「單按右 Shift」；`ascii_composer/switch_key` 認得�
   | 視窗陰影 | `layout/shadow_radius` | **沒有**（`shadow_size` 是光棒底下的陰影，不是同一件事） |
 - 鼠鬚管這份排版是照原始碼的算法換算的，沒有在 Mac 上實際看過，上機後可能要微調數值。
 
+### 候選框高度一跳一跳（候選裡出現 emoji 時變高）
+**原因**：小狼毫（DirectWrite）預設每一列的高度＝那一列「實際用到的字型」裡最高的上緣＋最低的下緣。
+emoji 由後備字型 Segoe UI Emoji 畫，它的上下高度（winAscent＋winDescent＝1.079＋0.251 em）比粉圓（1.000＋0.146 em）高，
+所以有 emoji 的列多出約 0.18 em（17pt 約 4 px），整個候選框跟著變高。粉圓沒有、改用正黑體（1.076＋0.254 em）補的罕用字也一樣。
+系統字型（正黑體）跟 emoji 幾乎一樣高，幾乎看不出來。
+**處理**：`style/layout/linespacing`＋`baseline`（字級的百分比，兩個都非 0 才生效）讓每一列都用固定行高
+（`DWRITE_LINE_SPACING_METHOD_UNIFORM`，見小狼毫 `DirectWriteResources.cpp`）。值在 `na_style.yaml` 的
+`weasel_linespacing`／`weasel_baseline`，安裝腳本跟著字型寫：正黑體 133／108、粉圓 124／98。
+- **⚠ 只固定行高還不夠**：小狼毫算每一列的大小時（`StandardLayout::GetTextSizeDW`），會把筆畫超出行框的部分
+  （`GetLayoutOverhangMetrics`）再加回去，而且只要超出就多加 1 px。第一版照粉圓自己的行高設 115／100（基線下只有 0.15 em），
+  emoji 往下超出 0.06 em，有 emoji 的列還是高了 2 px 左右。所以行框要大到**裝得下所有常見字的筆畫**：
+  emoji 全部字形最高 0.964、最低 −0.245 em；正黑體的 É 0.979；英文 g y 正黑 −0.254／粉圓 −0.235。
+  粉圓改成基線上 0.98、下 0.26 em（124／98）。正黑體自己的行框（1.076＋0.254）本來就裝得下，所以 133／108 跟不固定時一樣高。
+  （修正前，粉圓的英文候選列其實也因為 g y 超出而多加了 1～2 px。）
+- 字型的上下高度怎麼看：讀字型檔的 OS/2 表。這幾套都沒有設 USE_TYPO_METRICS，DirectWrite 用的是 winAscent／winDescent（hhea 的 lineGap 都是 0）。
+  筆畫範圍讀 glyf 表每個字形的 yMin／yMax（Segoe UI Emoji 的彩色圖層也是 glyf 字形，一起算）。
+- 標籤、註釋、編碼列也套用同一組百分比（乘上各自的字級），它們比候選字小，不影響每一列的高度。
+- 舊版的選項檔沒有這兩個鍵，會用預設的 133／108（正黑體的值）：選粉圓的人每一列會比以前高一點（跟有 emoji 的列一樣高），但不會再跳；重跑 `'/setup` 就會寫入粉圓的 124／98。
+
 ### 翻頁提示：Windows 用內建的 `< >`＋lua 的頁碼「· 2」、Mac 用 lua 的「‹ 2 ›」（Mac 的游標「|」也在同一支）
 安裝選項 `paging`，兩個平台同一個開關，實作完全不同。預設值在 `na_style.yaml`（`paging_hint`＋`weasel_paging`＋`page_number`，安裝腳本一起寫）。
 Windows 是三選一：`on`（頁碼＋`< >`）、`arrows`（只有 `< >`，`page_number: false`）、`off`；macOS 的 `install.sh` 只有 on／off。
