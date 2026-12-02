@@ -89,7 +89,7 @@ PowerShell 5.1 跑、個人資料不可進版控。
 | 配色定義、字型、視窗排版（Windows） | `rime/theme/na_weasel.yaml`（使用者資料夾的 `weasel.custom.yaml` 用 `__include` 接它，見規則 7） |
 | 配色、字型（macOS） | `rime/theme/squirrel.custom.yaml`（**格式與 Weasel 不同，勿互抄**） |
 | 全域快捷鍵、方案清單 | `rime/core/na_default.yaml`（使用者資料夾的 `default.custom.yaml` 用 `__include` 接它，見規則 7） |
-| 單按右 Shift 循環切換語言 | `rime/lua/processor_schema_cycle.lua`；開關是安裝選項（`na_menu.yaml` 的 `cycle`／`shift_r`，`'/setup` 的「右 Shift 換語言」）；跳過哪些方案：`na_default.yaml` 的 `schema_cycle/skip`；**每個選單方案**的 `*.custom.yaml` 都要掛 `lua_processor@schema_cycle` 在 processors 最前面 |
+| 單按右 Shift 循環切換語言 | `rime/lua/processor_schema_cycle.lua`；開關是安裝選項（`na_menu.yaml` 的 `cycle`／`shift_r`，`'/setup` 的「右 Shift 換語言」）；跳過哪些方案：`na_default.yaml` 的 `schema_cycle/skip`；**每個選單方案**的 `*.custom.yaml` 都要掛 `lua_processor@schema_cycle`，排在 processors 第二個（第一個是 `lua_processor@preedit_hint`；patch 用 `@before 0`／`@before 1`，原因見 GOTCHAS「翻頁提示」） |
 | 「把文字換成另一套字型／符號」的轉換（英文字母樣式、數字樣式） | 用 `rime/lua/filter_cand/projector.lua` 的工廠：`local x = projector("xlit|…|…|", …)`，不要再手寫「建 Projection → apply」的樣板 |
 | processor 裡判斷按鍵（該略過？確認鍵？第幾個選字鍵？當頁起點？） | `rime/lua/p_components/p_key_util.lua`，不要各寫各的 |
 | 注音主方案的按鍵調度（英文標點、掛接段落上屏修正、計算機小鍵盤） | `rime/lua/processor_mix_apc_s2rm_ltk.lua`；新增一種前綴掛接語言在檔頭的 `PREFIXED_SEGMENTS` 加一列 |
