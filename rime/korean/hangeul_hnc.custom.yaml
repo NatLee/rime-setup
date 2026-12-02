@@ -2,7 +2,9 @@
 patch:
   # 方案選單顯示名稱
   "schema/name": "韓文"
-  # 單按右 Shift 循環切換語言：每個選單方案都要掛，而且要在最前面（見 lua/processor_schema_cycle.lua）
-  "engine/processors/@before 0": lua_processor@schema_cycle
-  # Mac 的編碼列提示（游標「|」、翻頁「‹ 2 ›」；小狼毫上不作用）：每個選單方案都要掛，位置不拘（見 lua/processor_preedit_hint.lua）
-  "engine/processors/@next": lua_processor@preedit_hint
+  # 編碼列提示（Mac：游標、翻頁「‹ 2 ›」；Windows：頁碼「· 2」）：每個選單方案都要掛，而且要在第一個（原因見 lua/processor_preedit_hint.lua）
+  "engine/processors/@before 0": lua_processor@preedit_hint
+  # 單按右 Shift 循環切換語言：每個選單方案都要掛，緊接在 preedit_hint 後面（見 lua/processor_schema_cycle.lua）。
+  # 不能再寫一次 @before 0（同一個 patch 裡鍵名重複，後寫的會把先寫的整個蓋掉）；也不能用 @after 0：
+  # librime 照「鍵名排序」套用，@after 0 會比 @before 0 先做，結果落在 ascii_composer 後面。@before 1 排在 @before 0 之後，剛好接在它後面
+  "engine/processors/@before 1": lua_processor@schema_cycle

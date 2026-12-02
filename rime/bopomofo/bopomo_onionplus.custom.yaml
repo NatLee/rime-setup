@@ -163,9 +163,11 @@ patch:
   #     「小鍵盤打數字」塞進 '/ 計算機的輸入，選字反而失效。
   # ⚠ 元件名 p_run_files／p_select_keys 必須在 rime.lua 有 bind（`x = require(...)`），
   #   否則這幾行等於沒寫：librime-lua 建不出元件，整段功能靜默失效。
-  # schema_cycle（單按右 Shift 循環切換語言）放最前面：它只認右 Shift，其他鍵一律放行。
-  # preedit_hint 不攔任何鍵，只是借 processor 的 init 掛上 context 的通知（見 lua/processor_preedit_hint.lua）。
+  # preedit_hint（編碼列提示）放第一個：小狼毫上它會把翻頁鍵先交給引擎從頭跑一次、再重算頁碼，
+  #   排在它前面的元件會看到同一個鍵兩次（原因見 lua/processor_preedit_hint.lua）。翻頁鍵以外一律放行。
+  # schema_cycle（單按右 Shift 循環切換語言）緊接著：它只認右 Shift，其他鍵一律放行。
   "engine/processors":
+    - lua_processor@preedit_hint # 編碼列提示：Mac 的游標「|」與翻頁「‹ 2 ›」、Windows 的頁碼「· 2」
     - lua_processor@schema_cycle
     - lua_processor@p_run_files
     - lua_processor@mix_apc_s2rm_ltk
@@ -178,4 +180,3 @@ patch:
     - punctuator
     - navigator
     - express_editor
-    - lua_processor@preedit_hint # Mac 的編碼列提示（游標「|」、翻頁「‹ 2 ›」；小狼毫上不作用）。不吃鍵，放哪都可以

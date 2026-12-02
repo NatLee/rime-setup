@@ -16,6 +16,10 @@ patch:
   # 切換提示（切換語言／中英時游標旁那個過一秒多自己消失的提示）。安裝選項，預設關，
   # 原因見 na_style.yaml「切換提示」：小狼毫 0.17.4 在提示還在時會當掉。
   show_notifications: { __include: "na_style:/weasel_notify" }
+  # 翻頁提示的頁碼「ㄋㄧˇ · 2」（安裝選項，見 na_style.yaml「翻頁提示」）。小狼毫不認得這兩個鍵，
+  # 是給 lua/processor_preedit_hint.lua 從 build/weasel.yaml 讀的。< > 的開關在下面每套配色的 __patch。
+  na_paging_hint: { __include: "na_style:/paging_hint" }
+  na_page_number: { __include: "na_style:/page_number" }
   app_options:
     cmd.exe:
       ascii_mode: true
