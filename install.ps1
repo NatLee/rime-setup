@@ -35,7 +35,7 @@ param(
     [string]$Layout,     # vertical | horizontal
     [string]$Size,       # small | medium | large（候選字級）
     [string]$Font,       # huninn（粉圓體，沒裝會自動下載）| system（系統內建）
-    [string]$Paging,     # on | off（翻頁提示：編碼列右側可以點的 < >）
+    [string]$Paging,     # on | arrows | off（翻頁提示：on＝頁碼＋編碼列右側可以點的 < >；arrows＝只有 < >）
     [string]$Notify,     # on | off（切換提示：切換語言／中英時在游標旁顯示方案名稱或中英圖示）
     [string]$Cycle,      # on | off（單按右 Shift 換下一個語言；off＝右 Shift 跟左 Shift 一樣切中英）
     [string]$PageSize,   # 4 | 5 | 6（注音每頁顯示幾個候選）
@@ -185,7 +185,9 @@ function Install-NaPlus {
     }
     $layoutItems = @( @('vertical', '直排（預設）'), @('horizontal', '橫排') )
     $emojiItems  = @( @('on', '開：候選裡附帶對應的 emoji（預設）'), @('off', '關') )
-    $pagingItems = @( @('on', '開：編碼列右側顯示可以點的 < >，還能往哪邊翻，那邊就是主題色（預設）'), @('off', '關') )
+    # 三個值：macOS 的 install.sh 只有 on／off（Mac 的頁碼跟箭頭是同一串字，分不開）
+    $pagingItems = @( @('on', '開：編碼列後面顯示第幾頁「ㄋㄧˇ · 2」，右側顯示可以點的 < >（預設）'),
+                      @('arrows', '只有 < >：不顯示頁碼，只留編碼列右側可以點的 < >'), @('off', '關') )
     # 切換提示預設關：小狼毫 0.17.4 在提示還沒消失時，App 裡的游標一動就可能整個當掉（原委見 docs\GOTCHAS.md「切換提示」）
     $notifyItems = @( @('off', '關：切換語言／中英時不跳提示（預設）'),
                       @('on',  '開：游標旁顯示方案名稱／中英圖示。⚠ 小狼毫 0.17.4 可能因此當掉') )
@@ -514,7 +516,7 @@ function Install-NaPlus {
             @{ key = 'langs';  group = '輸入'; title = '選單裡的語言'; items = $langItems;   ask = '方案選單要放哪些語言（注音一定有）'; multi = $true; hint = '方案選單與右 Shift 循環裡要放哪些語言（注音一定有）。←→ 移動，空白鍵勾選。' },
             @{ key = 'gloss';  group = '輸入'; title = '釋義語言　　'; items = $glossItems;  ask = '日文／英文候選的釋義要用哪種語言顯示'; hint = '日文、英文候選旁邊的釋義，用哪種語言顯示。' },
             @{ key = 'font';   group = '外觀'; title = '候選字型　　'; items = $fontItems;   ask = '候選字型'; hint = '候選字用哪一套字型。' },
-            @{ key = 'paging'; group = '外觀'; title = '翻頁提示　　'; items = $pagingItems; ask = '翻頁提示（編碼列右側可以點的 < >）'; hint = '編碼列右側要不要顯示可以點的 < >，看得出前後還有沒有候選。' },
+            @{ key = 'paging'; group = '外觀'; title = '翻頁提示　　'; items = $pagingItems; ask = '翻頁提示（第幾頁＋編碼列右側可以點的 < >）'; hint = '候選不只一頁時，顯示現在第幾頁、前後還有沒有候選。' },
             @{ key = 'cycle';  group = '輸入'; title = '右 Shift 換語言'; items = $cycleItems; ask = '單按右 Shift 換下一個語言'; hint = '單按右 Shift 要不要換到下一個語言（注音 → 日文 → 韓文 → 英文 → 回到注音）。' },
             @{ key = 'notify'; group = '輸入'; title = '切換提示　　'; items = $notifyItems; ask = '切換提示（切換語言／中英時在游標旁顯示方案名稱或中英圖示）'; hint = '切換語言或中英時，要不要在游標旁跳出提示（方案名稱、中／英圖示）。' },
             @{ key = 'pagesize'; group = '輸入'; title = '每頁候選數　'; items = $pageSizeItems; ask = '注音每頁顯示幾個候選'; hint = '注音方案每一頁顯示幾個候選（用 ⇧1～⇧6 選字，所以最多 6 個）。日文、韓文、英文等獨立方案不受影響。' },
@@ -792,7 +794,9 @@ function Install-NaPlus {
                             Ink ($top + 1) ($ix + 2) 'ㄋㄧ' $text $back $false
                             Ink ($top + 1) ($ix + 7) ' ㄏㄠ ' $hText $hBack $false
                         }
-                        if ($opt.paging -eq 'on' -and $opt.preedit -ne 'inline') {
+                        if ($opt.paging -ne 'off' -and $opt.preedit -ne 'inline') {
+                            # 頁碼（lua 接在編碼後面、高亮段之外，一般文字色）；只選 < > 時不畫
+                            if ($opt.paging -eq 'on') { Ink ($top + 1) ($ix + 13) ' · 1' $text $back $false }
                             Ink ($top + 1) ($ix + $iw - 6) '<' $label $back $false
                             Ink ($top + 1) ($ix + $iw - 3) '>' $page $back $true
                         }
@@ -943,7 +947,7 @@ function Install-NaPlus {
     if (-not $sizeMap.ContainsKey($opt.size)) { Die "不認得的字級：$($opt.size)（可用：small medium large）" }
     if ('vertical', 'horizontal' -notcontains $opt.layout) { Die "不認得的排列：$($opt.layout)（可用：vertical horizontal）" }
     if ('on', 'off' -notcontains $opt.emoji) { Die "不認得的 emoji 設定：$($opt.emoji)（可用：on off）" }
-    if ('on', 'off' -notcontains $opt.paging) { Die "不認得的翻頁提示設定：$($opt.paging)（可用：on off）" }
+    if ('on', 'arrows', 'off' -notcontains $opt.paging) { Die "不認得的翻頁提示設定：$($opt.paging)（可用：on arrows off）" }
     if ('on', 'off' -notcontains $opt.notify) { Die "不認得的切換提示設定：$($opt.notify)（可用：on off）" }
     if ('on', 'off' -notcontains $opt.cycle) { Die "不認得的右 Shift 換語言設定：$($opt.cycle)（可用：on off）" }
     if ('4', '5', '6' -notcontains $opt.pagesize) { Die "不認得的每頁候選數：$($opt.pagesize)（可用：4 5 6）" }
@@ -1006,9 +1010,11 @@ function Install-NaPlus {
 
     $horizontal = 'false'; $mac = 'stacked'
     if ($opt.layout -eq 'horizontal') { $horizontal = 'true'; $mac = 'linear' }
-    # 翻頁提示關掉：小狼毫的 < > 是把配色裡的兩個翻頁顏色蓋成透明（見 na_weasel.yaml）；Mac 的 lua 看 paging_hint
-    $pagingHint = 'true'; $weaselPaging = '{}'
+    # 翻頁提示關掉：小狼毫的 < > 是把配色裡的兩個翻頁顏色蓋成透明（見 na_weasel.yaml）；lua 的頁碼看 paging_hint
+    # 只有 < >：小狼毫的頁碼看 page_number（Mac 不看，照樣顯示「‹ 2 ›」）
+    $pagingHint = 'true'; $weaselPaging = '{}'; $pageNumber = 'true'
     if ($opt.paging -eq 'off') { $pagingHint = 'false'; $weaselPaging = '{ prevpage_color: "0x00000000", nextpage_color: "0x00000000" }' }
+    if ($opt.paging -ne 'on') { $pageNumber = 'false' }
     # 切換提示：小狼毫看 show_notifications（true／false），鼠鬚管看 show_notifications_when（appropriate／never）
     $weaselNotify = 'false'; $macNotify = 'never'
     if ($opt.notify -eq 'on') { $weaselNotify = 'true'; $macNotify = 'appropriate' }
@@ -1071,6 +1077,7 @@ function Install-NaPlus {
         "  candidate_list_layout: $mac",
         "  paging_hint: $pagingHint",
         "  weasel_paging: $weaselPaging",
+        "  page_number: $pageNumber",
         "  weasel_notify: $weaselNotify",
         "  mac_notify: $macNotify",
         "  inline_preedit: $inlinePreedit"

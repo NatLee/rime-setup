@@ -552,8 +552,22 @@ key_binder 綁不了「單按右 Shift」；`ascii_composer/switch_key` 認得�
   | 視窗陰影 | `layout/shadow_radius` | **沒有**（`shadow_size` 是光棒底下的陰影，不是同一件事） |
 - 鼠鬚管這份排版是照原始碼的算法換算的，沒有在 Mac 上實際看過，上機後可能要微調數值。
 
-### 翻頁提示：Windows 用內建的 `< >`、Mac 用 lua 的「‹ 2 ›」（Mac 的游標「|」也在同一支）
-安裝選項 `paging`，兩個平台同一個開關，實作完全不同。預設值在 `na_style.yaml`（`paging_hint`＋`weasel_paging` 兩個鍵，安裝腳本一起寫）。
+### 翻頁提示：Windows 用內建的 `< >`＋lua 的頁碼「· 2」、Mac 用 lua 的「‹ 2 ›」（Mac 的游標「|」也在同一支）
+安裝選項 `paging`，兩個平台同一個開關，實作完全不同。預設值在 `na_style.yaml`（`paging_hint`＋`weasel_paging`＋`page_number`，安裝腳本一起寫）。
+Windows 是三選一：`on`（頁碼＋`< >`）、`arrows`（只有 `< >`，`page_number: false`）、`off`；macOS 的 `install.sh` 只有 on／off。
+- **Windows 的頁碼**：`lua/processor_preedit_hint.lua` 在編碼後面接「 · 2」（小狼毫的 ‸ 照舊，所以是 `ㄋㄧˇ‸ · 2`）。
+  開關從 `build/weasel.yaml` 頂層的 `na_paging_hint`＋`na_page_number` 讀（`na_weasel.yaml` 從 `na_style` 帶過去）；
+  兩個都要是開，舊版選項檔選「關」的人沒有 `page_number` 這個鍵，靠 `paging_hint: false` 擋住。
+  行內（`inline_preedit`）時不畫：小狼毫跟鼠鬚管一樣用 `soft_cursor` 選項表示「編碼列在候選窗裡」（＝not inline_preedit）。
+- **⚠ 鍵盤翻頁不發通知**（librime 1.13.1）：`Selector` 的 Page_Down／方向鍵是直接改 `selected_index`，不經
+  `Context::Highlight`，`update_notifier` 一次都不會發；滑鼠點 `< >`、滾輪走 `RimeChangePage` → `Context::Highlight`，有發。
+  所以小狼毫上這支 lua 會接住翻頁鍵（Home／方向鍵／Page_Up／Page_Down／End，含小鍵盤），先 `engine:process_key` 交給整條
+  processors 處理、再重算頁碼。為了讓每個元件只看到這個鍵一次，它必須是 processors 的**第一個**，schema_cycle 第二個。
+  沙盒驗證：`pwsh tools\rime-test.ps1 -Mode preedit -InputSeq "su3{Page_Down}" -Option soft_cursor` 要看到 `· 2`。
+  Mac 照理也有同樣的問題（同一版 librime 的 Selector），但沒有上機驗證，Mac 那邊的 func 還是什麼都不做。
+- **patch 的鍵名會排序**：librime 的設定 map 依鍵名排序後套用。同一個 `*.custom.yaml` 寫兩次 `"engine/processors/@before 0"`
+  是重複鍵、後面的把前面的蓋掉（schema_cycle 整個消失）；改用 `@after 0` 則會比 `@before 0` 先套用、落到 ascii_composer 後面。
+  所以是 `@before 0: preedit_hint`＋`@before 1: schema_cycle`。
 - **Windows**：小狼毫內建、在編碼列右側、可以點。關掉的做法是把配色裡的 `prevpage_color`／`nextpage_color`
   蓋成透明 `0x00000000`（小狼毫看到 alpha 為 0 就不畫）：`na_weasel.yaml` 每套配色最後一行
   `__patch: na_style:/weasel_paging`，開的時候那個鍵是空的 `{}`、什麼都不改。**新增一套配色也要加那行**，否則那套關不掉。
@@ -561,7 +575,7 @@ key_binder 綁不了「單按右 Shift」；`ascii_composer/switch_key` 認得�
   用 librime 編譯過 `weasel.yaml` 確認：開＝原本的顏色、關＝九套都是 `0x00000000`。
 - **macOS**：鼠鬚管內建的 `show_paging` 是浮在候選窗外面左邊的三角形、還把候選窗往右推，不能調，所以關掉、
   改由 `lua/processor_preedit_hint.lua` 改 `segment.prompt`，在編碼列後面顯示 `1 ›`／`‹ 2 ›`／`‹ 3`。
-  這支 lua 只在 distribution 是 Squirrel 時作用（`rime-test.ps1` 的沙盒自稱 Weasel，所以 Windows 的回歸不受影響）。
+  游標「|」、`‹ ›` 只在 distribution 是 Squirrel 時畫；沙盒自稱 Weasel，所以沙盒測得到的是 Windows 的頁碼那一套。
 - **Mac 的游標也是這支畫的**。librime 的軟游標是在游標位置插一個 `‸`（`soft_cursor`），又小又貼著注音，
   看起來像聲調，游標在最後也畫。改成：lua 把 `soft_cursor` 關掉，游標在中間時在 prompt 最前面放「|」
   （librime 本來就把 prompt 插在游標位置），在最後不畫。鼠鬚管換方案時會再把 `soft_cursor` 打開，

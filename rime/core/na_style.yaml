@@ -58,11 +58,13 @@ inline_preedit: false # 兩個平台同一個鍵（na_weasel.yaml／squirrel.cus
 # ── 翻頁提示 ──
 # 候選不只一頁時，看得出前後還有沒有候選。兩個平台長得不一樣，開關是同一個（'/setup 的「翻頁提示」）：
 #   Windows：小狼毫內建、可以點的 < >（編碼列右側）。關掉＝把配色裡的兩個翻頁顏色蓋成透明，見 na_weasel.yaml。
+#            再加上編碼列後面的頁碼「ㄋㄧˇ · 2」，lua/processor_preedit_hint.lua 畫的；'/setup 可以選「只有 < >」。
 #   macOS：編碼列後面的「1 ›」「‹ 2 ›」「‹ 3」（頁碼＋前後還有沒有），lua/processor_preedit_hint.lua 畫的。
 #          鼠鬚管內建的箭頭不用，原因見那支 lua 的檔頭。
-# 兩個鍵要一起改（安裝腳本會一起寫）：
-paging_hint: true # macOS：true 顯示／false 不顯示（經 squirrel.custom.yaml 的 na_paging_hint 給 lua 讀）
-weasel_paging: {} # Windows：空的＝顯示；不顯示時寫成 { prevpage_color: "0x00000000", nextpage_color: "0x00000000" }
+# 這幾個鍵要一起改（安裝腳本會一起寫）：
+paging_hint: true # 兩個平台：false＝什麼都不顯示（經 squirrel.custom.yaml／na_weasel.yaml 的 na_paging_hint 給 lua 讀）
+weasel_paging: {} # Windows 的 < >：空的＝顯示；不顯示時寫成 { prevpage_color: "0x00000000", nextpage_color: "0x00000000" }
+page_number: true # Windows 的頁碼：false＝只有 < >（paging_hint 是 false 時也不顯示）。macOS 不看這個鍵
 
 # ── 切換提示 ──
 # 切換語言（方案）或中英時，在游標旁跳出來、過一秒多自己消失的那個提示（方案名稱、中／英圖示）。
