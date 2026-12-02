@@ -511,6 +511,182 @@ patch:
       nextpage_color: 0x6BB3F2 # 翻頁箭頭 >
       __patch: na_style:/weasel_paging # 翻頁箭頭的開關（見上面 preset_color_schemes 的說明）
 
+    # 檸檬：淡黃底＋檸檬黃光棒（光棒上是深色字）
+    NatLemon:
+      name: Nat Lemon
+      author: NatLee
+      back_color: 0xEAFBFF # 底色 #FFFBEA
+      border_color: 0xA8DFEA # 邊框 #EADFA8
+      text_color: 0x24424A # 編碼列文字 #4A4224
+      hilited_text_color: 0x005E7A # 編碼列高亮段文字 #7A5E00
+      hilited_back_color: 0xB8F1FF # 編碼列高亮段底色 #FFF1B8
+      label_color: 0x55848F # 候選標籤 #8F8455
+      candidate_text_color: 0x10262B # 候選字 #2B2610
+      comment_text_color: 0x00627A # 註釋 #7A6200
+      hilited_candidate_back_color: 0x3BD4FF # 高亮候選底色 #FFD43B
+      hilited_candidate_text_color: 0x05222B # 高亮候選文字 #2B2205
+      hilited_candidate_label_color: 0x00526B # 高亮候選標籤 #6B5200
+      hilited_comment_text_color: 0x00475C # 高亮候選註釋 #5C4700
+      shadow_color: 0x28000000 # 陰影
+      hilited_mark_color: 0x005C7A # 高亮候選左側的色條 #7A5C00
+      prevpage_color: 0x005E7A # 翻頁箭頭 <（還能往前翻時的顏色）
+      nextpage_color: 0x005E7A # 翻頁箭頭 >
+      __patch: na_style:/weasel_paging # 翻頁箭頭的開關（見上面 preset_color_schemes 的說明）
+
+    # 蜜桃：蜜桃底＋淡桃色光棒（柔和的光棒配深色字）
+    NatPeach:
+      name: Nat Peach
+      author: NatLee
+      back_color: 0xEEF4FF # 底色 #FFF4EE
+      border_color: 0xC2D3F4 # 邊框 #F4D3C2
+      text_color: 0x28334F # 編碼列文字 #4F3328
+      hilited_text_color: 0x2A43A8 # 編碼列高亮段文字 #A8432A
+      hilited_back_color: 0xD2E0FD # 編碼列高亮段底色 #FDE0D2
+      label_color: 0x6B7CA0 # 候選標籤 #A07C6B
+      candidate_text_color: 0x1B2233 # 候選字 #33221B
+      comment_text_color: 0x364EA8 # 註釋 #A84E36
+      hilited_candidate_back_color: 0x8AA9F7 # 高亮候選底色 #F7A98A
+      hilited_candidate_text_color: 0x0E1A3A # 高亮候選文字 #3A1A0E
+      hilited_candidate_label_color: 0x1A2E6E # 高亮候選標籤 #6E2E1A
+      hilited_comment_text_color: 0x17285E # 高亮候選註釋 #5E2817
+      shadow_color: 0x28000000 # 陰影
+      hilited_mark_color: 0x1A2E6E # 高亮候選左側的色條 #6E2E1A
+      prevpage_color: 0x2A43A8 # 翻頁箭頭 <（還能往前翻時的顏色）
+      nextpage_color: 0x2A43A8 # 翻頁箭頭 >
+      __patch: na_style:/weasel_paging # 翻頁箭頭的開關（見上面 preset_color_schemes 的說明）
+
+    # 晴空：純白底＋天藍光棒
+    NatSky:
+      name: Nat Sky
+      author: NatLee
+      back_color: 0xFFFFFF # 底色 #FFFFFF
+      border_color: 0xF5E3CF # 邊框 #CFE3F5
+      text_color: 0x57412E # 編碼列文字 #2E4157
+      hilited_text_color: 0xC26517 # 編碼列高亮段文字 #1765C2
+      hilited_back_color: 0xFCF0E3 # 編碼列高亮段底色 #E3F0FC
+      label_color: 0xA8927D # 候選標籤 #7D92A8
+      candidate_text_color: 0x2E2217 # 候選字 #17222E
+      comment_text_color: 0xB07235 # 註釋 #3572B0
+      hilited_candidate_back_color: 0xBA6316 # 高亮候選底色 #1663BA
+      hilited_candidate_text_color: 0xFFFFFF # 高亮候選文字 #FFFFFF
+      hilited_candidate_label_color: 0xFCF0E3 # 高亮候選標籤 #E3F0FC
+      hilited_comment_text_color: 0xFEF6EE # 高亮候選註釋 #EEF6FE
+      shadow_color: 0x28000000 # 陰影
+      hilited_mark_color: 0xFFFFFF # 高亮候選左側的色條 #FFFFFF
+      prevpage_color: 0xC26517 # 翻頁箭頭 <（還能往前翻時的顏色）
+      nextpage_color: 0xC26517 # 翻頁箭頭 >
+      __patch: na_style:/weasel_paging # 翻頁箭頭的開關（見上面 preset_color_schemes 的說明）
+
+    # 高對比：白底黑字黑框、深藍光棒、黃色色條（看不清楚候選時用）
+    NatContrast:
+      name: Nat Contrast
+      author: NatLee
+      back_color: 0xFFFFFF # 底色 #FFFFFF
+      border_color: 0x000000 # 邊框 #000000
+      text_color: 0x000000 # 編碼列文字 #000000
+      hilited_text_color: 0xFFFFFF # 編碼列高亮段文字 #FFFFFF
+      hilited_back_color: 0x000000 # 編碼列高亮段底色 #000000
+      label_color: 0x3A3A3A # 候選標籤 #3A3A3A
+      candidate_text_color: 0x000000 # 候選字 #000000
+      comment_text_color: 0x8C3A00 # 註釋 #003A8C
+      hilited_candidate_back_color: 0x8C3A00 # 高亮候選底色 #003A8C
+      hilited_candidate_text_color: 0xFFFFFF # 高亮候選文字 #FFFFFF
+      hilited_candidate_label_color: 0xFFFFFF # 高亮候選標籤 #FFFFFF
+      hilited_comment_text_color: 0xFFFFFF # 高亮候選註釋 #FFFFFF
+      shadow_color: 0x40000000 # 陰影
+      hilited_mark_color: 0x00D4FF # 高亮候選左側的色條 #FFD400
+      prevpage_color: 0x8C3A00 # 翻頁箭頭 <（還能往前翻時的顏色）
+      nextpage_color: 0x8C3A00 # 翻頁箭頭 >
+      __patch: na_style:/weasel_paging # 翻頁箭頭的開關（見上面 preset_color_schemes 的說明）
+
+    # 深海：深青底＋青綠光棒（深色）
+    NatDeepSea:
+      name: Nat Deep Sea
+      author: NatLee
+      back_color: 0x241E0B # 底色 #0B1E24
+      border_color: 0x443A1C # 邊框 #1C3A44
+      text_color: 0xE3DDBF # 編碼列文字 #BFDDE3
+      hilited_text_color: 0xD0E05E # 編碼列高亮段文字 #5EE0D0
+      hilited_back_color: 0x3C3415 # 編碼列高亮段底色 #15343C
+      label_color: 0xA69B6F # 候選標籤 #6F9BA6
+      candidate_text_color: 0xF8F6E6 # 候選字 #E6F6F8
+      comment_text_color: 0xC9C96F # 註釋 #6FC9C9
+      hilited_candidate_back_color: 0x72720B # 高亮候選底色 #0B7272
+      hilited_candidate_text_color: 0xFFFFFF # 高亮候選文字 #FFFFFF
+      hilited_candidate_label_color: 0xF2F5CF # 高亮候選標籤 #CFF5F2
+      hilited_comment_text_color: 0xF6F8DD # 高亮候選註釋 #DDF8F6
+      shadow_color: 0x60000000 # 陰影
+      hilited_mark_color: 0xFFFFFF # 高亮候選左側的色條 #FFFFFF
+      prevpage_color: 0xD0E05E # 翻頁箭頭 <（還能往前翻時的顏色）
+      nextpage_color: 0xD0E05E # 翻頁箭頭 >
+      __patch: na_style:/weasel_paging # 翻頁箭頭的開關（見上面 preset_color_schemes 的說明）
+
+    # 酒紅：深莓底＋酒紅光棒（深色）
+    NatWine:
+      name: Nat Wine
+      author: NatLee
+      back_color: 0x16121F # 底色 #1F1216
+      border_color: 0x302542 # 邊框 #422530
+      text_color: 0xD3CCE6 # 編碼列文字 #E6CCD3
+      hilited_text_color: 0xA88FFF # 編碼列高亮段文字 #FF8FA8
+      hilited_back_color: 0x271F3A # 編碼列高亮段底色 #3A1F27
+      label_color: 0x8A7FA8 # 候選標籤 #A87F8A
+      candidate_text_color: 0xEAE6F7 # 候選字 #F7E6EA
+      comment_text_color: 0xAA9AD4 # 註釋 #D49AAA
+      hilited_candidate_back_color: 0x3F1F9C # 高亮候選底色 #9C1F3F
+      hilited_candidate_text_color: 0xFFFFFF # 高亮候選文字 #FFFFFF
+      hilited_candidate_label_color: 0xE0D6FF # 高亮候選標籤 #FFD6E0
+      hilited_comment_text_color: 0xEAE3FF # 高亮候選註釋 #FFE3EA
+      shadow_color: 0x60000000 # 陰影
+      hilited_mark_color: 0xFFFFFF # 高亮候選左側的色條 #FFFFFF
+      prevpage_color: 0xA88FFF # 翻頁箭頭 <（還能往前翻時的顏色）
+      nextpage_color: 0xA88FFF # 翻頁箭頭 >
+      __patch: na_style:/weasel_paging # 翻頁箭頭的開關（見上面 preset_color_schemes 的說明）
+
+    # 餘燼：炭灰底＋橘紅光棒（深色）
+    NatEmber:
+      name: Nat Ember
+      author: NatLee
+      back_color: 0x14171A # 底色 #1A1714
+      border_color: 0x2A303A # 邊框 #3A302A
+      text_color: 0xC4CFDC # 編碼列文字 #DCCFC4
+      hilited_text_color: 0x5C9AFF # 編碼列高亮段文字 #FF9A5C
+      hilited_back_color: 0x1D2633 # 編碼列高亮段底色 #33261D
+      label_color: 0x7E8B9C # 候選標籤 #9C8B7E
+      candidate_text_color: 0xE3EAF2 # 候選字 #F2EAE3
+      comment_text_color: 0x7AA0E0 # 註釋 #E0A07A
+      hilited_candidate_back_color: 0x153BA6 # 高亮候選底色 #A63B15
+      hilited_candidate_text_color: 0xFFFFFF # 高亮候選文字 #FFFFFF
+      hilited_candidate_label_color: 0xD2E2FF # 高亮候選標籤 #FFE2D2
+      hilited_comment_text_color: 0xE3EDFF # 高亮候選註釋 #FFEDE3
+      shadow_color: 0x60000000 # 陰影
+      hilited_mark_color: 0xFFFFFF # 高亮候選左側的色條 #FFFFFF
+      prevpage_color: 0x5C9AFF # 翻頁箭頭 <（還能往前翻時的顏色）
+      nextpage_color: 0x5C9AFF # 翻頁箭頭 >
+      __patch: na_style:/weasel_paging # 翻頁箭頭的開關（見上面 preset_color_schemes 的說明）
+
+    # 極光：夜藍底＋極光綠光棒＋淡紫註釋（深色）
+    NatAurora:
+      name: Nat Aurora
+      author: NatLee
+      back_color: 0x281510 # 底色 #101528
+      border_color: 0x58332A # 邊框 #2A3358
+      text_color: 0xF0D5CD # 編碼列文字 #CDD5F0
+      hilited_text_color: 0xB5F07C # 編碼列高亮段文字 #7CF0B5
+      hilited_back_color: 0x45251C # 編碼列高亮段底色 #1C2545
+      label_color: 0xC08C7F # 候選標籤 #7F8CC0
+      candidate_text_color: 0xFFF1EE # 候選字 #EEF1FF
+      comment_text_color: 0xFF9BC3 # 註釋 #C39BFF
+      hilited_candidate_back_color: 0x5A7715 # 高亮候選底色 #15775A
+      hilited_candidate_text_color: 0xFFFFFF # 高亮候選文字 #FFFFFF
+      hilited_candidate_label_color: 0xE6F7D3 # 高亮候選標籤 #D3F7E6
+      hilited_comment_text_color: 0xF1F9EA # 高亮候選註釋 #EAF9F1
+      shadow_color: 0x60000000 # 陰影
+      hilited_mark_color: 0xFFFFFF # 高亮候選左側的色條 #FFFFFF
+      prevpage_color: 0xB5F07C # 翻頁箭頭 <（還能往前翻時的顏色）
+      nextpage_color: 0xB5F07C # 翻頁箭頭 >
+      __patch: na_style:/weasel_paging # 翻頁箭頭的開關（見上面 preset_color_schemes 的說明）
+
     # 經典主題
     NatLee:
       name: Nat x Theme
