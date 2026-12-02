@@ -30,7 +30,7 @@
 #     pwsh 7 則可以直接 pwsh -File install.ps1。
 
 param(
-    [string]$Theme,      # matcha | light | fluent | sakura | ocean | latte | lavender | mikan | mint | ink | paper | soda | dark | midnight | forest | plum | graphite | neon | terminal | cocoa | classic
+    [string]$Theme,      # matcha | light | fluent | sakura | ocean | latte | lavender | mikan | mint | ink | paper | soda | lemon | peach | sky | contrast | dark | midnight | forest | plum | graphite | neon | terminal | cocoa | deepsea | wine | ember | aurora | classic
     [string]$Dark,       # auto（系統深色模式時自動換成 Nat Dark）| off
     [string]$Layout,     # vertical | horizontal
     [string]$Size,       # small | medium | large（候選字級）
@@ -147,6 +147,10 @@ function Install-NaPlus {
         @('ink',      'Nat Ink      水墨黑白'),
         @('paper',    'Nat Paper    宣紙＋朱紅色條'),
         @('soda',     'Nat Soda     汽水藍＋珊瑚光棒'),
+        @('lemon',    'Nat Lemon    檸檬黃'),
+        @('peach',    'Nat Peach    蜜桃粉橘'),
+        @('sky',      'Nat Sky      晴空藍白'),
+        @('contrast', 'Nat Contrast 高對比（看不清楚時用）'),
         @('dark',     'Nat Dark     深色'),
         @('midnight', 'Nat Midnight 午夜藍（深色）'),
         @('forest',   'Nat Forest   森林綠（深色）'),
@@ -155,14 +159,20 @@ function Install-NaPlus {
         @('neon',     'Nat Neon     霓虹桃紅（深色）'),
         @('terminal', 'Nat Terminal 終端機綠（深色）'),
         @('cocoa',    'Nat Cocoa    可可琥珀（深色）'),
+        @('deepsea',  'Nat Deep Sea 深海青（深色）'),
+        @('wine',     'Nat Wine     酒紅（深色）'),
+        @('ember',    'Nat Ember    餘燼橘紅（深色）'),
+        @('aurora',   'Nat Aurora   極光綠（深色）'),
         @('classic',  'Nat Classic  經典黃綠')
     )
     # 值 → color_scheme。各主題的長相見 README 的預覽圖（docs/themes/）。
     $themeMap = @{ matcha = 'NatMatcha'; light = 'NatLight'; fluent = 'NatFluent'; sakura = 'NatSakura'; ocean = 'NatOcean'; latte = 'NatLatte'
                    lavender = 'NatLavender'; mikan = 'NatMikan'; mint = 'NatMint'; ink = 'NatInk'; paper = 'NatPaper'; soda = 'NatSoda'
+                   lemon = 'NatLemon'; peach = 'NatPeach'; sky = 'NatSky'; contrast = 'NatContrast'
                    dark = 'NatDark'; midnight = 'NatMidnight'; forest = 'NatForest'; plum = 'NatPlum'
-                   graphite = 'NatGraphite'; neon = 'NatNeon'; terminal = 'NatTerminal'; cocoa = 'NatCocoa'; classic = 'NatLee' }
-    $darkThemes = 'dark', 'midnight', 'forest', 'plum', 'graphite', 'neon', 'terminal', 'cocoa'   # 本身就是深色的主題：系統深色模式時不必再換
+                   graphite = 'NatGraphite'; neon = 'NatNeon'; terminal = 'NatTerminal'; cocoa = 'NatCocoa'
+                   deepsea = 'NatDeepSea'; wine = 'NatWine'; ember = 'NatEmber'; aurora = 'NatAurora'; classic = 'NatLee' }
+    $darkThemes = 'dark', 'midnight', 'forest', 'plum', 'graphite', 'neon', 'terminal', 'cocoa', 'deepsea', 'wine', 'ember', 'aurora'   # 本身就是深色的主題：系統深色模式時不必再換
     $darkItems = @(
         @('auto', '跟隨系統：系統切到深色模式時，候選窗自動換成 Nat Dark（預設）'),
         @('off',  '不跟隨：永遠用上面選的主題')

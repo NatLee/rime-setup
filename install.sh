@@ -10,8 +10,8 @@
 #   NA_THEME=light NA_EMOJI=off NA_YES=1 bash -c "$(curl -fsSL <網址>)"
 #   bash ~/.na-plus/install.sh --local --theme light --emoji off --langs ja,en --yes
 #
-#   --theme   matcha | light | fluent | sakura | ocean | latte | lavender | mikan | mint | ink | paper | soda
-#             dark | midnight | forest | plum | graphite | neon | terminal | cocoa | classic
+#   --theme   matcha | light | fluent | sakura | ocean | latte | lavender | mikan | mint | ink | paper | soda | lemon | peach | sky | contrast
+#             dark | midnight | forest | plum | graphite | neon | terminal | cocoa | deepsea | wine | ember | aurora | classic
 #   --dark    auto（系統深色模式時自動換成 Nat Dark）| off
 #   --layout  vertical | horizontal
 #   --size    small | medium | large（候選字級）
@@ -140,6 +140,14 @@ main() {
             neon)    echo "NatNeon" ;;
             terminal) echo "NatTerminal" ;;
             cocoa)   echo "NatCocoa" ;;
+            lemon)   echo "NatLemon" ;;
+            peach)   echo "NatPeach" ;;
+            sky)     echo "NatSky" ;;
+            contrast) echo "NatContrast" ;;
+            deepsea) echo "NatDeepSea" ;;
+            wine)    echo "NatWine" ;;
+            ember)   echo "NatEmber" ;;
+            aurora)  echo "NatAurora" ;;
             classic) echo "NatLee" ;;
             *) return 1 ;;
         esac
@@ -376,7 +384,7 @@ main() {
         SYS_DARK=0; [ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" = "Dark" ] && SYS_DARK=1
     fi
     dark_note_needed() { # 系統深色＋跟隨系統＋主題本身不是深色 → 實際看到的是 Nat Dark
-        [ "${SYS_DARK}" = 1 ] && [ "${DARK}" = "auto" ] && case "${THEME}" in dark|midnight|forest|plum|graphite|neon|terminal|cocoa) return 1 ;; *) return 0 ;; esac
+        [ "${SYS_DARK}" = 1 ] && [ "${DARK}" = "auto" ] && case "${THEME}" in dark|midnight|forest|plum|graphite|neon|terminal|cocoa|deepsea|wine|ember|aurora) return 1 ;; *) return 0 ;; esac
     }
 
     local TUI_KEYS="${NA_TUI_KEYS:-}" SCREEN_DONE=0
@@ -417,6 +425,10 @@ theme|mint|Nat Mint 薄荷綠|
 theme|ink|Nat Ink 水墨黑白|
 theme|paper|Nat Paper 宣紙＋朱紅色條|
 theme|soda|Nat Soda 汽水藍＋珊瑚光棒|
+theme|lemon|Nat Lemon 檸檬黃|
+theme|peach|Nat Peach 蜜桃粉橘|
+theme|sky|Nat Sky 晴空藍白|
+theme|contrast|Nat Contrast 高對比（看不清楚時用）|
 theme|dark|Nat Dark 深色|
 theme|midnight|Nat Midnight 午夜藍（深色）|
 theme|forest|Nat Forest 森林綠（深色）|
@@ -425,6 +437,10 @@ theme|graphite|Nat Graphite 石墨灰（深色）|
 theme|neon|Nat Neon 霓虹桃紅（深色）|
 theme|terminal|Nat Terminal 終端機綠（深色）|
 theme|cocoa|Nat Cocoa 可可琥珀（深色）|
+theme|deepsea|Nat Deep Sea 深海青（深色）|
+theme|wine|Nat Wine 酒紅（深色）|
+theme|ember|Nat Ember 餘燼橘紅（深色）|
+theme|aurora|Nat Aurora 極光綠（深色）|
 theme|classic|Nat Classic 經典黃綠|
 dark|auto|跟隨系統|系統切到深色模式時，候選窗自動換成 Nat Dark
 dark|off|不跟隨|永遠用上面選的主題
@@ -709,7 +725,7 @@ ITEMS
                     item_of size "${SIZE}"; caption="${caption} · 字級${SHORT}"
                     scheme="$(theme_scheme "${THEME}")"
                     if [ "${R_KEY[focus]}" = dark ] && [ "${DARK}" = auto ]; then
-                        case "${THEME}" in dark|midnight|forest|plum|graphite|neon|terminal|cocoa) ;; *) scheme=NatDark; caption='系統切到深色模式時 → Nat Dark' ;; esac
+                        case "${THEME}" in dark|midnight|forest|plum|graphite|neon|terminal|cocoa|deepsea|wine|ember|aurora) ;; *) scheme=NatDark; caption='系統切到深色模式時 → Nat Dark' ;; esac
                     fi
                     local back frame text hb ht label cand cmt hcb hct hcl hcc ix=$(( px + 2 )) iw=$(( pw - 4 )) tall=8
                     pc ${scheme} back_color '' 48; back="${GC}"
@@ -894,6 +910,8 @@ ITEMS
             forest) echo 'Nat Forest 森林綠（深色）' ;; plum) echo 'Nat Plum 梅子紫（深色）' ;;
             mint) echo 'Nat Mint 薄荷綠' ;; ink) echo 'Nat Ink 水墨黑白' ;; paper) echo 'Nat Paper 宣紙＋朱紅色條' ;; soda) echo 'Nat Soda 汽水藍＋珊瑚光棒' ;;
             graphite) echo 'Nat Graphite 石墨灰（深色）' ;; neon) echo 'Nat Neon 霓虹桃紅（深色）' ;; terminal) echo 'Nat Terminal 終端機綠（深色）' ;; cocoa) echo 'Nat Cocoa 可可琥珀（深色）' ;;
+            lemon) echo 'Nat Lemon 檸檬黃' ;; peach) echo 'Nat Peach 蜜桃粉橘' ;; sky) echo 'Nat Sky 晴空藍白' ;; contrast) echo 'Nat Contrast 高對比（看不清楚時用）' ;;
+            deepsea) echo 'Nat Deep Sea 深海青（深色）' ;; wine) echo 'Nat Wine 酒紅（深色）' ;; ember) echo 'Nat Ember 餘燼橘紅（深色）' ;; aurora) echo 'Nat Aurora 極光綠（深色）' ;;
             classic) echo 'Nat Classic 經典黃綠' ;; *) echo "$1" ;; esac; }
         langs_label() {
             local out="" l
@@ -934,10 +952,14 @@ ITEMS
                     ocean 'Nat Ocean    海洋藍' latte 'Nat Latte    拿鐵棕' \
                     lavender 'Nat Lavender 薰衣草紫' mikan 'Nat Mikan    蜜柑橘' \
                     mint 'Nat Mint     薄荷綠' ink 'Nat Ink      水墨黑白' \
-                    paper 'Nat Paper    宣紙＋朱紅色條' soda 'Nat Soda     汽水藍＋珊瑚光棒' dark 'Nat Dark     深色' \
+                    paper 'Nat Paper    宣紙＋朱紅色條' soda 'Nat Soda     汽水藍＋珊瑚光棒' \
+                    lemon 'Nat Lemon    檸檬黃' peach 'Nat Peach    蜜桃粉橘' \
+                    sky 'Nat Sky      晴空藍白' contrast 'Nat Contrast 高對比（看不清楚時用）' dark 'Nat Dark     深色' \
                     midnight 'Nat Midnight 午夜藍（深色）' forest 'Nat Forest   森林綠（深色）' plum 'Nat Plum     梅子紫（深色）' \
                     graphite 'Nat Graphite 石墨灰（深色）' neon 'Nat Neon     霓虹桃紅（深色）' \
                     terminal 'Nat Terminal 終端機綠（深色）' cocoa 'Nat Cocoa    可可琥珀（深色）' \
+                    deepsea 'Nat Deep Sea 深海青（深色）' wine 'Nat Wine     酒紅（深色）' \
+                    ember 'Nat Ember    餘燼橘紅（深色）' aurora 'Nat Aurora   極光綠（深色）' \
                     classic 'Nat Classic  經典黃綠'
                 THEME="${CHOICE}" ;;
             2)  choose_one '系統深色模式' "${DARK}" \
@@ -1002,11 +1024,11 @@ ITEMS
     fi
     # 檢查（參數／環境變數／手改的檔頭都可能給出不認得的值）
     local scheme scheme_dark pts
-    scheme="$(theme_scheme "${THEME}")" || { die "不認得的主題：${THEME}（可用：matcha light fluent sakura ocean latte lavender mikan mint ink paper soda dark midnight forest plum graphite neon terminal cocoa classic）"; return 1; }
+    scheme="$(theme_scheme "${THEME}")" || { die "不認得的主題：${THEME}（可用：matcha light fluent sakura ocean latte lavender mikan mint ink paper soda lemon peach sky contrast dark midnight forest plum graphite neon terminal cocoa deepsea wine ember aurora classic）"; return 1; }
     # 本身就是深色的主題：系統深色模式時不必再換
     # 不跟隨、或主題本身就是深色 → theme_dark 留空（~），深色模式直接沿用 color_scheme。
     # 不可以寫成跟 theme 同名：那會把深色模式釘死在安裝當下的主題（原委見 rime-apply.ps1）。
-    case "${THEME}" in dark|midnight|forest|plum|graphite|neon|terminal|cocoa) [ "${DARK}" = "auto" ] && scheme_dark="~" ;; esac
+    case "${THEME}" in dark|midnight|forest|plum|graphite|neon|terminal|cocoa|deepsea|wine|ember|aurora) [ "${DARK}" = "auto" ] && scheme_dark="~" ;; esac
     case "${DARK}" in auto) scheme_dark="${scheme_dark:-NatDark}" ;; off) scheme_dark="~" ;; *) die "不認得的深色模式設定：${DARK}（可用：auto off）"; return 1 ;; esac
     pts="$(size_points "${SIZE}")" || { die "不認得的字級：${SIZE}（可用：small medium large）"; return 1; }
     case "${FONT}" in huninn|system) ;; *) die "不認得的字型：${FONT}（可用：huninn system）"; return 1 ;; esac
