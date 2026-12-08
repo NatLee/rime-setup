@@ -23,6 +23,11 @@
 #    修掉之後又發生一次，才確定問題在「先停服務」這個設計本身。
 #    代價：部署期間輸入法暫時不能用（維護模式），但其他程式不會被拖住。
 #
+#    ⚠ 後來（2026-12）才查到「服務一消失就卡死」真正的原因，而且重啟也會中：
+#    從輸入法開出來的視窗（包括跑這支腳本的 '/git 視窗自己）繼承了服務的具名管線，服務退出後
+#    管線不會消失、也沒有人服務，所有程式跟新的服務都等在上面（部署器 log 停在第一行也是這個）。
+#    所以碰服務之前一定先跑 rime-release-pipe.ps1 把那些 handle 收回來，見步驟 [3/4] 前面那段。
+#
 # ② 重啟服務放在部署器「結束之後」，而且用 /quit 不用強殺
 #    lua 只在服務啟動時載入，部署不會重讀，所以 lua 有變還是得重啟一次 ——
 #    但那時部署器已經不在了，停、啟都安全。
@@ -39,7 +44,7 @@
 #    要強制跑一輪：加 -Force
 #
 # ④ 成功自己關視窗，失敗才停下來等人看
-#    這個視窗是 WeaselServer 透過 os.execute 開出來的，留著不關很煩。
+#    這個視窗是從輸入法開出來的（lua 的 p_generic_open），留著不關很煩。
 
 [CmdletBinding()]
 param(
@@ -53,6 +58,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$NaReleasesPipe = $true   # 告訴 rime-apply.ps1：收回服務管線這件事這支自己會做（見它檔尾「過渡期」）
 try { $Host.UI.RawUI.WindowTitle = 'RIME 更新設定' } catch { }
 
 function Fail-Exit ([string]$msg) {
@@ -217,6 +223,22 @@ function Stop-Server {
     Start-Sleep -Milliseconds 500
 }
 
+# ── 碰服務之前：把別的程式手上的服務管線收回來 ────────────────────────
+# 不做的話，服務一退出所有程式的輸入法就卡死（原委見檔頭 ① 與 rime-release-pipe.ps1）。
+# 服務在跑：收回繼承來的副本。服務沒在跑而管線還在（上次已經卡過）：清掉那條殭屍管線，
+# 否則下面叫起來的服務會等在它上面。
+function Release-ServerPipe {
+    try { return (& (Join-Path $PSScriptRoot 'rime-release-pipe.ps1')) }
+    catch {
+        Write-Host "      ⚠ 檢查服務管線時出錯：$($_.Exception.Message)" -ForegroundColor Yellow
+        return $null
+    }
+}
+$released = Release-ServerPipe
+if ($released -and $released.Failed -gt 0 -and $needRestart) {
+    Fail-Exit ("有程式握著輸入法服務的連線而且收不回來：{0}。這時重啟服務會讓所有程式的輸入法卡住，所以先停在這裡（檔案已套用，還沒重啟）。請關掉那些從輸入法開出來的視窗後再試一次。" -f ($released.Holders -join '、'))
+}
+
 # ── [3/4] 部署（服務保持運作）────────────────────────────────────────
 if ($needDeploy) {
     Write-Host '[3/4] 部署…'
@@ -278,6 +300,8 @@ if ($needRestart) {
     # （實測連送三次、等了 15 秒都沒退出，最後只能強殺）。等它安靜下來再送就是 0.1 秒的事。
     if ($needDeploy) { Wait-ServerIdle }
     Stop-Server
+    # 保險：服務退出後管線應該跟著消失。還在就是有人握著（前面沒收乾淨），照名字清掉再啟動
+    $null = Release-ServerPipe
     if (-not (Start-Server)) { Fail-Exit "WeaselServer 沒有起來。手動啟動：`"$server`"" }
     $srv = Get-Process WeaselServer -ErrorAction SilentlyContinue | Select-Object -First 1
     Write-Host ("      已啟動（PID {0}）" -f $srv.Id)
