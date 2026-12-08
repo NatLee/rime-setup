@@ -410,6 +410,13 @@ pwsh tools\rime-test.ps1 -Mode labels -InputSeq su3
 `[label]` `[candidate]` `[comment]`（也支援舊式 `%c` `%@`）。兩邊**不可互抄**。
 查某個鍵前端到底認不認得：`strings -a Squirrel.app/Contents/MacOS/Squirrel | grep '^style/'`。
 
+### 註解裡的換行在鼠鬚管會跑版 → Mac 上註解只能一行
+小狼毫的註解自成一欄，`comment` 裡的 `\n` 換行後第二行會對齊第一行。鼠鬚管把「標籤 候選 註解」
+排成同一段文字，換行後是從候選窗最左邊（標籤底下）重新開始，看起來像多了一列沒有標籤的候選。
+日文釋義（`lua/filter_gloss.lua`）原本兩義之間用換行，在 Mac 上就是這樣跑版的。
+→ 那支 lua 在非 Windows 改成把兩義用「 | 」接成一行。新寫的 filter 要在註解裡放多行內容時比照辦理，
+別假設換行在兩個前端長得一樣。
+
 ### shell 腳本在 Mac 噴 `XXX?: unbound variable` → macOS 的 bash 是 3.2
 macOS 內建 `/bin/bash` 停在 **3.2**（2007 年，因 GPLv3 授權問題不再更新）。
 在 3.2 底下，`$VAR` 後面若**緊接中文字**，多位元組字元會被吃進變數名：
