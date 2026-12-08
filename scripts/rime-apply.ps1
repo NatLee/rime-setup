@@ -322,6 +322,21 @@ if (-not $NoLaunchers) {
          "`"$repoRef\scripts\rime-setup.cmd`" %*`r`n"), $utf8)
 }
 
+# ── 過渡期：替「舊版的 rime-update.ps1」收回服務管線 ──────────────────
+# 舊版從輸入法開出來的 '/git 視窗握著服務的管線，舊版的更新腳本又不知道要先收回，服務一重啟
+# 所有程式的輸入法就卡死（見 rime-release-pipe.ps1）。使用者打 '/git 拉到修正的那一次，跑的仍是
+# 「已經載入記憶體的舊版 rime-update.ps1」—— 檔案換了它也不會重讀 —— 而且那次一定更新到 lua、一定重啟。
+# 那次更新裡唯一會執行到的新程式就是這支，所以由這裡代勞。
+# 新版的 rime-update.ps1 自己會做（它設了 $NaReleasesPipe），-NoDeploy 的呼叫不碰服務也不用做。
+# 這段可以在所有人都更新過之後拿掉。
+$callerScript = (Get-PSCallStack | Select-Object -Skip 1 -First 1).ScriptName
+if ($callerScript -and (Split-Path $callerScript -Leaf) -ieq 'rime-update.ps1' -and
+    -not (Get-Variable NaReleasesPipe -ValueOnly -ErrorAction SilentlyContinue) -and
+    -not (Get-Variable NoDeploy -ValueOnly -ErrorAction SilentlyContinue)) {
+    try { $null = & (Join-Path $PSScriptRoot 'rime-release-pipe.ps1') -Quiet:$Quiet }
+    catch { if (-not $Quiet) { Write-Host "      ⚠ 收回服務管線失敗：$($_.Exception.Message)" -ForegroundColor Yellow } }
+}
+
 if (-not $Quiet) {
     Write-Host ("      套用到 {0}：更新 {1} 個檔（lua {2}）、移除 {3} 個舊檔" -f $RimeDir, ($lua + $build), $lua, $removed)
 }

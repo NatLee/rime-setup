@@ -216,7 +216,39 @@ translator 的提示候選（`mf_open_menu.register_direct`）、processor 的�
 `WeaselServer.exe` → `/quit` `/deploy` `/dict` `/sync` `/userdir` `/weaseldir`
 `WeaselDeployer.exe` → `/deploy` `/dict` `/sync` `/install` `/help`
 
+### ⚠⚠ 從輸入法開出來的程式會握著服務的管線 —— 服務一重啟，所有程式的輸入法卡死
+**症狀**：打 `'/git` 更新之後（那次更新剛好動到 lua、要重啟服務），Chrome、編輯器全部沒有回應，只能強制關閉；
+之後就算服務根本沒在跑，一切到輸入法還是卡。新啟動的 `WeaselServer`／`WeaselDeployer` log 只有 261 bytes、停在第一行。
+
+**原因**（2026-12-08 實機查到，三樣證據對得上：事件記錄的 AppHang、服務 log 的時間線、handle 表）：
+- 小狼毫建立具名管線 `\.\pipe\<使用者>\WeaselNamedPipe` 時，伺服器端的 handle 是**可繼承**的。
+- lua 的 `io.popen`／`os.execute` 起的 `cmd`、`cmd` 的 `start` 起的程式，都是用「繼承 handle」的方式建立行程。
+  所以 `'/git`、`'/setup` 的視窗、`'/phrase` 開的編輯器，手上都有一份服務端的管線（它們自己不知道）。
+- 服務退出時，管線因為還有人握著而**不會消失，卻沒有人服務**。客戶端看到管線還在，就不會把服務叫起來，
+  而是一直等著連上去；新的服務啟動時會先連「舊服務」叫它退出，也等在同一條上。
+- 握著的人不必是當下那個視窗：出事那次，一個六天前開著沒關的 `'/setup` 視窗就夠了。把它結束，管線立刻消失，一切恢復。
+
+**修法**（三處，缺一不可）：
+1. `p_generic_open.lua` 改用 `rundll32 shell32.dll,ShellExec_RunDLL <目標>` 開東西。ShellExecute 建立行程時不繼承 handle
+   （同一個測試裡：`start` 開的握著、`ShellExec_RunDLL` 開的沒有；參數、含空白與 `/` 的路徑都正常）。**不可以改回 `start`。**
+2. `scripts/rime-release-pipe.ps1`：碰服務之前，把別的行程手上的服務管線關掉（`rime-update.ps1` 在部署／重啟前呼叫，
+   停掉服務後再檢查一次）。服務已經死掉、管線還在時，照名字清掉殭屍。
+3. 過渡期：使用者拉到修正的那次 `'/git`，跑的是**已經載入記憶體的舊版** `rime-update.ps1`，而且那次一定重啟。
+   那次唯一會執行到的新程式是 `rime-apply.ps1`，所以它發現呼叫者是舊版更新腳本時會代為收回（檔尾「過渡期」那段）。
+
+**查這個問題學到的**：
+- 以前把這個症狀歸因成「先停服務再部署」的順序（下一節）。順序確實該改，但真正讓它卡死的是這條管線 ——
+  所以改了順序之後，「只有 lua 變動、要重啟」的更新還是會中。
+- **從終端機跑 `rime-update.ps1` 永遠重現不出來**（終端機沒有繼承到管線），沙盒也抓不到。只有從輸入法打 `'/git` 才會中。
+- 現場判斷法：服務沒在跑，`[IO.Directory]::GetFiles('\.\pipe\')` 卻還列得出 `WeaselNamedPipe` ＝有人握著。
+  `pwsh scripts\rime-release-pipe.ps1 -ListOnly` 會列出是誰；不加 `-ListOnly` 就是收回。
+- 寫「關掉別的行程的 handle」這種工具要極度保守。草稿版只比對「是不是同一個核心物件」，結果把測試用的假服務從
+  父行程繼承來的標準輸出入也當成目標，關掉了編輯器和終端機的 handle。現在三個條件都成立才動（見腳本檔頭）。
+- Windows 11 24H2 起，一般權限從 `NtQuerySystemInformation` 拿不到核心物件位址（都是 0），要用 `CompareObjectHandles`。
+- 對「同步開啟、別人正卡在讀寫」的 handle 查名字會跟著卡住（服務活著時它的管線就是這種狀態），查詢要放別的執行緒並設期限。
+
 ### ⚠⚠ 部署時不可以先把服務停掉 —— 會讓所有用輸入法的程式一起沒回應
+⚠ 2026-12 補充：這一節記的現象是真的，順序也該這樣改，但卡死的**真正原因**是上一節那條被繼承的管線，不是順序本身。
 出過兩次事：使用者打 `'/git` 更新，之後 Chrome、編輯器全部被 Windows 判定無回應。
 現場是 `WeaselDeployer.exe` 起來之後 **CPU 一直是 0**（log 只有 262 bytes，停在第一行），
 旁邊有一個同時啟動的 `WeaselServer.exe`。兩個互等。
@@ -812,9 +844,9 @@ Windows 是三選一：`on`（頁碼＋`< >`）、`arrows`（只有 `< >`，`pag
 
 ### `start "" "x.cmd"` 開出來的視窗不會自己關
 `start` 執行批次檔是用 `cmd /K`（跑完留在提示字元）。→ 輸入法開批次檔時明寫
-`start "" cmd /c ""路徑""`（`p_generic_open.lua`），跑完就關；直接雙擊或手動 `start` 的情況
+`rundll32 shell32.dll,ShellExec_RunDLL "路徑"`（`p_generic_open.lua`，等於雙擊，跑完就關；為什麼不是 `start` 見「從輸入法開出來的程式會握著服務的管線」）；直接雙擊或手動 `start` 的情況
 則靠 `rime-update.cmd`／`rime-setup.cmd` 最後一行的 `exit`。失敗時 `.ps1` 自己已經停下來等 Enter，不會漏看訊息。
-路徑包兩層引號是因為 `cmd /c` 會剝掉頭尾那一對；斜線要換成反斜線，否則 `cmd` 把 `/` 當選項。
+批次檔路徑的斜線要換成反斜線，否則 `cmd` 把 `/` 當選項。
 
 ### ⚠ Windows 上從 lua 開東西不可以用 `os.execute` —— 輸入法會卡住五秒
 **症狀**：打 `'/setup` 按下去，要等五、六秒終端機才出現；這段時間輸入法完全沒反應。
