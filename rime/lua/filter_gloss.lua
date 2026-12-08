@@ -2,9 +2,13 @@
 --[[
 三語可切換候選釋義濾鏡（取代 reverse_lookup_filter@jp_gloss 與 @e_reverse_lookup）。
 
-排版統一為「候選字大、右側小字註解、最多兩行」：
-  開頭補全形空格「　」、兩義之間以「\n　」換行（Weasel 支援 comment 換行），
-  每義超過 30 個顯示字元（utf8.len）截斷加「…」，最多取 2 義。
+排版統一為「候選字大、右側小字註解」，最多取 2 義，開頭補全形空格「　」：
+  Windows（小狼毫）：兩義之間以「\n　」換行。小狼毫的註解自成一欄，第二行會對齊第一行。
+  macOS（鼠鬚管）：兩義以「 | 」接成一行。鼠鬚管把「標籤 候選 註解」排成同一段文字，
+    註解裡的換行會從候選窗最左邊（標籤底下）重新開始，看起來像跑版，所以不換行。
+    分隔用「 | 」是為了跟一義之內的「; 」區分；第二義裡與前面重複的詞會拿掉
+    （例：利 →「利益 | 淨利; 利潤; 純利; 純利潤」，第二義原本還有一個「利益」）。
+  每義超過 MAX_WIDTH 顯示寬度截斷加「…」；接成一行時整行另以 MAX_WIDTH_ONE_LINE 截斷。
 
 作用段落（tags_match）：
   abc（僅 jpnin1 方案，以 schema_id 判斷）、japan → 查日文釋義詞典，
@@ -30,9 +34,12 @@ ReverseLookup 建構以 pcall 防護（詞典未編譯時不可讓整個方案�
 local change_comment = require("filter_cand/change_comment")
 ----------------------------------------------------------------------------------------
 
-local MAX_SENSES = 2    -- 最多兩行
+local MAX_SENSES = 2    -- 最多取幾義
 local MAX_WIDTH  = 44   -- 每義最多顯示寬度（全形字算 2、半形算 1，故約 22 個中日文字）
+local MAX_WIDTH_ONE_LINE = 60  -- 兩義接成一行時（macOS）整行的顯示寬度上限
 local PAD        = "　" -- 行首全形空格：候選字與小字註解間留距
+-- 小狼毫才能在註解裡換行（見檔頭）；判斷方式與 filter_cand/truncate_comment.lua 相同
+local MULTILINE  = package.config:sub(1,1) == "\\"
 
 
 -- 單一碼點的顯示寬度：CJK／假名／諺文／全形符號算 2，其餘算 1。
@@ -71,11 +78,30 @@ local function truncate_disp(s, maxw)
 end
 
 
--- 反查碼還原＋排版：@→空格、@@ 切分多義，取前 2 義，每義 30 字元截斷。
+-- 接成一行（macOS）：各義以「; 」拆成詞，拿掉前面出現過的詞，整義都重複就整義略過。
+local function join_one_line(raws)
+  local seen, parts = {}, {}
+  for _, sense in ipairs(raws) do
+    local items = {}
+    for item in (sense .. ";"):gmatch("%s*(.-)%s*;") do
+      if item ~= "" and not seen[item] then
+        seen[item] = true
+        items[#items + 1] = item
+      end
+    end
+    if #items > 0 then
+      parts[#parts + 1] = truncate_disp(table.concat(items, "; "), MAX_WIDTH)
+    end
+  end
+  return truncate_disp(table.concat(parts, " | "), MAX_WIDTH_ONE_LINE)
+end
+
+
+-- 反查碼還原＋排版：@→空格、@@ 切分多義，取前 2 義，每義依顯示寬度截斷。
 -- 查無（nil / ""）回傳 nil。
 local function format_gloss(raw)
   if not raw or raw == "" then return nil end
-  local senses = {}
+  local senses, raws = {}, {}
   for code in raw:gmatch("%S+") do            -- 同詞多行：lookup 以空格連接各碼
     for sense in (code .. "@@"):gmatch("(.-)@@") do  -- 「@@」切分多義
       sense = sense:gsub("@", " "):gsub("^%s+", ""):gsub("%s+$", "")
@@ -86,6 +112,7 @@ local function format_gloss(raw)
         end
         if not dup then
           senses[#senses + 1] = truncate_disp(sense, MAX_WIDTH)
+          raws[#raws + 1] = sense
           if #senses >= MAX_SENSES then break end
         end
       end
@@ -93,7 +120,10 @@ local function format_gloss(raw)
     if #senses >= MAX_SENSES then break end
   end
   if #senses == 0 then return nil end
-  return PAD .. table.concat(senses, "\n" .. PAD)
+  if MULTILINE then
+    return PAD .. table.concat(senses, "\n" .. PAD)
+  end
+  return PAD .. join_one_line(raws)
 end
 
 
