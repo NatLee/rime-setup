@@ -13,7 +13,7 @@
 local get_os_name = require("f_components/f_get_os_name")
 
 local launchers = {
-  Windows = 'start "" ',
+  Windows = 'rundll32 shell32.dll,ShellExec_RunDLL ',   -- 實際走 windows_command；為什麼不是 start 見下面
   Mac     = 'open ',
   Linux   = 'xdg-open ',
   BSD     = 'xdg-open ',
@@ -21,29 +21,38 @@ local launchers = {
 }
 
 --[[
-Windows：批次檔（'/setup、'/git 的啟動器）用 `start "" cmd /c ""路徑""` 開。
+Windows：一律用 `rundll32 shell32.dll,ShellExec_RunDLL <目標>` 開（等於在檔案總管裡雙擊）。
 
-‧ 明寫 cmd /c：只寫 `start "" "x.cmd"` 的話 start 是用 cmd /K 跑批次檔，跑完視窗不會關。
-‧ 路徑外面包兩層引號（""…""）：cmd /c 後面的字串只要不是「剛好一對引號」，它就把頭尾那對
-  引號剝掉再執行，包兩層剝完剛好剩一層（帶空白、括號的路徑實測過）。
-‧ 斜線換成反斜線，cmd 才不會把 / 當成選項。
-‧ 不要用 start /b 讓批次檔沿用同一個主控台來省一個視窗：下面是用 popen 啟動的，
-  沿用的話批次檔的輸出會接到 popen 的管線上，畫面上什麼都看不到（試過）。
+⚠⚠ 不可以改回 `start`，也不要用任何「由 cmd 直接建立行程」的寫法 —— 會讓所有程式的輸入法卡死。
+  小狼毫把服務管線（\\.\pipe\<使用者>\WeaselNamedPipe）的 handle 建成「可繼承」，而 popen／os.execute
+  起的 cmd、cmd 的 start 起的程式，都是用「繼承 handle」的方式建立行程。於是 '/git、'/setup 的視窗、
+  '/phrase 開的編輯器，手上都握著一份服務端的管線。服務一重啟（'/git 更新到 lua 時就會），舊管線因為
+  還有人握著而不會消失、卻沒有人服務：用輸入法的程式全部等在上面，新的服務也起不來。
+  實機出過事（Chrome、編輯器全部沒有回應，只能強制關閉），原委見 docs/GOTCHAS.md。
+  ShellExecute 建立行程時不繼承 handle（實測：同一個測試裡 start 開的握著、ShellExec_RunDLL 開的沒有），
+  中間的 cmd 與 rundll32 幾十毫秒就結束。
+
+‧ 批次檔（'/setup、'/git 的啟動器）這樣開就是 cmd /c，跑完視窗會自己關。
+‧ 目標可以是 "路徑"、網址，或 "程式" 參數…（第一段是要開的東西，後面整串當參數）。
+‧ 批次檔的斜線換成反斜線，cmd 才不會把 / 當成選項。
 --]]
+local SHELL_EXEC = 'rundll32 shell32.dll,ShellExec_RunDLL '
+
+-- 回傳：指令、是不是批次檔（批次檔才量啟動時間）
 local function windows_command(dest)
   local script = dest:match('^"(.+%.[cC][mM][dD])"$') or dest:match('^"(.+%.[bB][aA][tT])"$')
   if script then
-    return 'start "" cmd /c ""' .. (script:gsub("/", "\\")) .. '""'
+    return SHELL_EXEC .. '"' .. (script:gsub("/", "\\")) .. '"', true
   end
-  return 'start "" ' .. dest
+  return SHELL_EXEC .. dest, false
 end
 
--- 這個系統上要執行的完整指令；認不出系統時回 nil
+-- 這個系統上要執行的完整指令（與「是不是批次檔」）；認不出系統時回 nil
 local function command_for(dest)
   local os_name = get_os_name()
   if os_name == "Windows" then return windows_command(dest) end
   local launcher = launchers[os_name]
-  return launcher and (launcher .. dest)
+  return launcher and (launcher .. dest), false
 end
 
 -- 同時吃下 Lua 5.1（回傳 exit code，0＝成功）與 5.4（回傳 true/false, "exit", code）
@@ -121,11 +130,10 @@ local function stamp(name)
 end
 
 local function generic_open(dest)
-  local command = command_for(dest)
+  local command, timed = command_for(dest)
   -- 測試時記下「完整的指令」而不只是目標，啟動方式改壞了回歸才抓得到
   if dry_run(command or dest) then return true end
   if command then
-    local timed = command:find(" cmd /c ", 1, true) ~= nil
     if timed then stamp("na_launch.stamp") end
     local ok = spawn(command)
     if timed then stamp("na_launch.ret") end
